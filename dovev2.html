@@ -1164,7 +1164,7 @@
   #analytics-levels-card.analytics-full{grid-column:1 / -1}
   .analytics-volume{font-weight:650}.analytics-comparison-table .analytics-delta-up,.analytics-comparison-table .analytics-delta-down,.analytics-comparison-table .analytics-delta-neutral{font-size:11px;white-space:nowrap}.analytics-delta-up{color:#b42318;font-weight:700}.analytics-delta-down{color:#087443;font-weight:700}.analytics-delta-neutral{color:#667085}
   .analytics-comparison-foot{margin:10px 0 0;font-size:11px;color:#667085;line-height:1.5}
-</style>
+#nra-section .nra-rich{min-height:130px;padding:12px;border:1px solid #cbd5e1;border-radius:0 0 8px 8px;background:white;color:#203045;font:13px/1.5 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;overflow:auto} #nra-section .nra-department .nra-rich{min-height:250px} #nra-section .nra-rich strong{display:inline;margin:0;text-align:inherit} #nra-section .nra-rich-toolbar{margin:0;padding:4px;gap:3px} #nra-section .nra-rich-toolbar button{padding:4px 7px}</style>
 
 </head>
 
@@ -1442,18 +1442,19 @@
       <button type="button" onclick="nraExportPdf()" title="Exporter les trois pages de la NRA">Exporter PDF</button>
       <button type="button" onclick="nraExportAnnexesPdf()" title="Exporter uniquement les cinq tableaux annexes">Annexes</button>
     </div>
+    <fieldset class="fro-pdf-options"><legend>Éléments à exporter</legend><div class="fro-pdf-options-grid"><label><input type="checkbox" id="nra-opt-0" checked> Récapitulatif annuel</label><label><input type="checkbox" id="nra-opt-1" checked> Comparatif par département</label><label><input type="checkbox" id="nra-opt-2" checked> Opérations cartables</label><label><input type="checkbox" id="nra-opt-3" checked> Suivi tendanciel</label><label><input type="checkbox" id="nra-opt-4" checked> FE hebdomadaire / DSDEN</label><label><input type="checkbox" id="nra-opt-5" checked> Atteintes</label><label><input type="checkbox" id="nra-opt-6" checked> Violences</label><label><input type="checkbox" id="nra-opt-7" checked> Annexe 1</label><label><input type="checkbox" id="nra-opt-8" checked> Annexe 2</label><label><input type="checkbox" id="nra-opt-9" checked> Annexe 3</label><label><input type="checkbox" id="nra-opt-10" checked> Annexe 4</label><label><input type="checkbox" id="nra-opt-11" checked> Annexe 5</label></div></fieldset>
     <div class="nra-status" id="nra-status">Sélectionnez une semaine pour consulter son brouillon.</div>
     <div class="nra-document">
       <h3 id="nra-heading">Synthèse</h3>
       <p id="nra-period" class="muted"></p>
       <h4>Page 1 — Contexte général</h4>
-      <textarea id="nra-Contexte_general" oninput="nraMarkDirty()" placeholder="Rédigez ou collez ici la synthèse académique…"></textarea>
+      <div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('Contexte_general','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('Contexte_general','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('Contexte_general','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('Contexte_general','removeFormat')">Effacer</button></div><div id="nra-Contexte_general" class="nra-rich" contenteditable="true" oninput="nraMarkDirty()"></div>
       <h4>Points saillants par départements</h4>
       <div class="nra-departments">
-        <div class="nra-department"><strong>EMAS 34</strong><textarea id="nra-EMAS_34" oninput="nraMarkDirty()"></textarea></div>
-        <div class="nra-department"><strong>EMAS 30</strong><textarea id="nra-EMAS_30" oninput="nraMarkDirty()"></textarea></div>
-        <div class="nra-department"><strong>EMAS 66</strong><textarea id="nra-EMAS_66" oninput="nraMarkDirty()"></textarea></div>
-        <div class="nra-department"><strong>EMAS 11</strong><textarea id="nra-EMAS_11" oninput="nraMarkDirty()"></textarea></div>
+        <div class="nra-department"><strong>EMAS 34 <span style="font-size:calc(1em - 2pt)">(DSDEN.34 et DSDEN.48)</span></strong><div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_34','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_34','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_34','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_34','removeFormat')">Effacer</button></div><div id="nra-EMAS_34" class="nra-rich" contenteditable="true" oninput="nraMarkDirty()"></div></div>
+        <div class="nra-department"><strong>EMAS 30</strong><div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_30','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_30','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_30','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_30','removeFormat')">Effacer</button></div><div id="nra-EMAS_30" class="nra-rich" contenteditable="true" oninput="nraMarkDirty()"></div></div>
+        <div class="nra-department"><strong>EMAS 66</strong><div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_66','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_66','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_66','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_66','removeFormat')">Effacer</button></div><div id="nra-EMAS_66" class="nra-rich" contenteditable="true" oninput="nraMarkDirty()"></div></div>
+        <div class="nra-department"><strong>EMAS 11</strong><div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_11','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_11','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_11','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="nraFormat('EMAS_11','removeFormat')">Effacer</button></div><div id="nra-EMAS_11" class="nra-rich" contenteditable="true" oninput="nraMarkDirty()"></div></div>
       </div>
       <h4>Page 2 — Comparaisons cumulées</h4>
       <div id="nra-cumulative-count" class="nra-stat-placeholder">Chargement des totaux cumulés…</div>
@@ -1637,6 +1638,10 @@
   function nraMonday(index){return addDaysUTC(NRA_START,7*(index-1));}
   function nraDateText(date){return date.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"UTC"});}
   function nraSetStatus(message){document.getElementById("nra-status").textContent=message;}
+  function nraFormat(k,cmd){document.getElementById('nra-'+k).focus();document.execCommand(cmd,false,null);nraMarkDirty();}
+  function nraClean(html){const t=document.createElement('template');t.innerHTML=html;const walk=n=>{if(n.nodeType===3)return document.createTextNode(n.textContent);if(n.nodeType!==1)return document.createTextNode('');const tag=n.tagName.toLowerCase();const out=['b','strong','i','em','u','br','div','p'].includes(tag)?document.createElement(tag):document.createDocumentFragment();if(['script','style'].includes(tag))return out;[...n.childNodes].forEach(c=>out.append(walk(c)));return out;};const d=document.createElement('div');[...t.content.childNodes].forEach(n=>d.append(walk(n)));return d.innerHTML;}
+  function nraSetRich(k,v){const e=document.getElementById('nra-'+k);if(v.startsWith('NRA_HTML_V1:'))e.innerHTML=nraClean(v.slice(12));else e.textContent=v;}
+  function nraGetRich(k){return 'NRA_HTML_V1:'+nraClean(document.getElementById('nra-'+k).innerHTML);}
   function nraMarkDirty(){nraDirty=true;nraSetStatus("Modifications non enregistrées.");}
   function nraWeekCount(){
     const today=new Date(), localToday=new Date(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()));
@@ -1666,7 +1671,7 @@
   async function nraLoadDraft(){
     const token=++nraLoadId;
     nraDirty=false;nraRowId=null;nraOriginalValues={};
-    NRA_FIELDS.forEach(k=>document.getElementById("nra-"+k).value="");
+    NRA_FIELDS.forEach(k=>nraSetRich(k,""));
     document.getElementById("nra-heading").textContent="Synthèse — S"+String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,"0");
     document.getElementById("nra-period").textContent=nraDateText(nraMonday(nraWeek))+" au "+nraDateText(addDaysUTC(nraMonday(nraWeek),6));
     nraSetStatus("Recherche du brouillon dans Grist…");
@@ -1676,7 +1681,7 @@
       const rows=tableDataToRows(table);
       const matches=rows.filter(r=>String(r.Annee_scolaire||"")==="2026-2027"&&Number(r.Semaine_rentree)===nraWeek);
       if(matches.length>1){nraSetStatus("Attention : plusieurs brouillons existent pour cette semaine. Corrigez les doublons dans Grist.");return;}
-      if(matches.length){const row=matches[0];nraRowId=row.id;NRA_FIELDS.forEach(k=>{nraOriginalValues[k]=String(row[k]||"");document.getElementById("nra-"+k).value=nraOriginalValues[k];});nraSetStatus("Brouillon enregistré retrouvé dans Grist.");}
+      if(matches.length){const row=matches[0];nraRowId=row.id;NRA_FIELDS.forEach(k=>{nraOriginalValues[k]=String(row[k]||"");nraSetRich(k,nraOriginalValues[k]);});nraSetStatus("Brouillon enregistré retrouvé dans Grist.");}
       else nraSetStatus("Aucun brouillon pour cette semaine. Vous pouvez commencer la rédaction.");
     }catch(e){console.error("NRA brouillons",e);nraSetStatus("Table NRA_BROUILLONS inaccessible : créez la table et ses colonnes dans Grist avant d'enregistrer.");}
   }
@@ -1693,7 +1698,7 @@
       if((matches.length?matches[0].id:null)!==nraRowId)throw new Error("Ce brouillon a changé depuis son chargement. Rechargez-le avant d'enregistrer.");
       if(matches.length&&NRA_FIELDS.some(k=>String(matches[0][k]||"")!==String(nraOriginalValues[k]||"")))throw new Error("Ce brouillon a été modifié ailleurs. Rechargez-le avant d'enregistrer.");
       const values={Annee_scolaire:"2026-2027",Semaine_rentree:nraWeek,Statut:"Brouillon"};
-      NRA_FIELDS.forEach(k=>values[k]=document.getElementById("nra-"+k).value);
+      NRA_FIELDS.forEach(k=>values[k]=nraGetRich(k));
       const start=nraMonday(nraWeek),end=addDaysUTC(start,6);
       values.Date_debut=Math.floor(start.getTime()/1000);values.Date_fin=Math.floor(end.getTime()/1000);
       values.Date_modification=Math.floor(Date.now()/1000);
@@ -2040,12 +2045,13 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     const h=(v,cls="")=>'<th'+(cls?' class="'+cls+'"':'')+'>'+escapeHtml(v)+'</th>';
     const c=(v,cls="")=>'<td'+(cls?' class="'+cls+'"':'')+'>'+v+'</td>';
     const tr=(values)=>'<tr>'+values.join('')+'</tr>';
+    const pct=(a,b)=>{if(a===0)return b===0?'(0 %)':'(n.c.)'; const v=Math.round((b-a)/a*1000)/10; return '('+(v>0?'+':'')+v.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %)';};
     const years=['2025/2026','2026/2027'];
     const headers1=['FE / ATTEINTES','Total '+years[0],'Total '+years[1],
       '1er D '+years[0],'1er D '+years[1],'2nd D '+years[0],'2nd D '+years[1]];
     const head1=tr(headers1.map((v,i)=>h(v,[2,4,6].includes(i)?'nra-year-current':'')));
     const rows1=categories.map(([label,pred])=>tr([
-      h(label),c(count(0,pred)),c(count(1,pred),'nra-year-current'),
+      h(label),c(count(0,pred)),c(count(1,pred)+' '+pct(count(0,pred),count(1,pred)),'nra-year-current'),
       c(count(0,p=>pred(p)&&degree(p,'1er'))),c(count(1,p=>pred(p)&&degree(p,'1er')),'nra-year-current'),
       c(count(0,p=>pred(p)&&degree(p,'2nd'))),c(count(1,p=>pred(p)&&degree(p,'2nd')),'nra-year-current')
     ])).join('');
@@ -2057,7 +2063,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       const pred=(p,d)=>((!dep||p.department===dep)&&(!d||degree(p,d)));
       const values=[null,'1er','2nd'].flatMap(d=>{
         const a=count(0,p=>pred(p,d)),b=count(1,p=>pred(p,d)),diff=b-a;
-        return [c(a),c(b,'nra-year-current'),c((diff>0?'+':'')+diff,'nra-year-diff')];
+        return [c(a),c(b,'nra-year-current'),c((diff>0?'+':'')+diff+' '+pct(a,b),'nra-year-diff')];
       });
       return tr([h(name),...values]);
     }).join('');
@@ -2138,6 +2144,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     return annual+weeklyFE+atteintes+violences+table('Comparatif par département années scolaires 2025-2026 et 2026-2027','FE',diffRows,true);
   }
 
+  function nraSelected(i){return document.getElementById("nra-opt-"+i).checked;}
   function nraExportAnnexesPdf(){
     const C=window.jspdf&&window.jspdf.jsPDF?window.jspdf.jsPDF:(window.jsPDF||null);
     if(!C){alert('Bibliothèque jsPDF indisponible.');return;}
@@ -2150,7 +2157,8 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     let y=17;
     const newPage=()=>{doc.addPage();y=17;};
     doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...navy);doc.text('ANNEXES — NRA S'+String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,'0'),margin,y);y+=11;
-    blocks.forEach((block,bi)=>{
+    if(!blocks.some((_,i)=>nraSelected(i+7))){alert("Sélectionnez au moins une annexe.");return;}
+    blocks.forEach((block,bi)=>{if(!nraSelected(bi+7))return;
       const heading=block.querySelector('h5')?.textContent||'';
       const table=block.querySelector('table');if(!table)return;
       const trs=[...table.querySelectorAll('tr')],ncols=Math.max(...trs.map(r=>r.children.length));
@@ -2197,21 +2205,13 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     const title=(v,y,size=11)=>write(v,margin,y,size,true);
     // Paragraphes justifiés, avec respect des retours à la ligne et pagination explicite.
     const paragraphLines=(value,w,size)=>{
-      doc.setFont("helvetica","normal");doc.setFontSize(size);
-      return String(value??"").replace(/\r\n?/g,"\n").split("\n").flatMap((part,i)=>{
-        const lines=part.trim()?doc.splitTextToSize(part,w):[""];
-        return lines.map((text,j)=>({text,justify:j<lines.length-1&&!!text.trim(),breakAfter:j===lines.length-1&&i<String(value??"").split(/\r?\n/).length-1}));
-      });
+      const root=document.createElement('div');if(value.startsWith('NRA_HTML_V1:'))root.innerHTML=nraClean(value.slice(12));else root.textContent=value;
+      const tokens=[];const walk=(n,b=false,i=false,u=false)=>{if(n.nodeType===3){for(const text of n.textContent.split(/(\n|[^\S\n]+)/))if(text)tokens.push({text,b,i,u});return;}if(n.nodeType!==1)return;const tag=n.tagName; if(tag==='BR'){tokens.push({text:'\n'});return;}const block=['DIV','P'].includes(tag)&&n!==root;if(block&&tokens.length&&tokens.at(-1).text!=='\n')tokens.push({text:'\n'});[...n.childNodes].forEach(c=>walk(c,b||['B','STRONG'].includes(tag),i||['I','EM'].includes(tag),u||tag==='U'));if(block&&tokens.length&&tokens.at(-1).text!=='\n')tokens.push({text:'\n'});};walk(root);
+      const lines=[];let runs=[],width=0;const flush=(br=false,justify=false)=>{while(runs.length&&/^ +$/.test(runs.at(-1).text))runs.pop();lines.push({runs,breakAfter:br,justify});runs=[];width=0;};
+      for(const t of tokens){if(t.text==='\n'){flush(true);continue;}doc.setFont('helvetica',t.b?(t.i?'bolditalic':'bold'):(t.i?'italic':'normal'));doc.setFontSize(size);const space=/^\s+$/.test(t.text);const text=space?' ':t.text;if(space&&!runs.length)continue;const parts=doc.getTextWidth(text)>w?doc.splitTextToSize(text,w):[text];for(const part of parts){const tw=doc.getTextWidth(part);if(width+tw>w&&runs.length)flush(false,true);if(space&&!runs.length)continue;runs.push({...t,text:part,width:tw});width+=tw;}}
+      if(runs.length||!lines.length)flush();return lines;
     };
-    const drawJustifiedLine=(line,x,y,w,size)=>{
-      doc.setFont("helvetica","normal");doc.setFontSize(size);doc.setTextColor(...ink);
-      const words=line.text.trim().split(/\s+/);
-      if(!line.justify||words.length<2){doc.text(line.text,x,y);return;}
-      const widths=words.map(t=>doc.getTextWidth(t));
-      const gap=(w-widths.reduce((a,b)=>a+b,0))/(words.length-1);
-      if(gap<0||gap>w*.12){doc.text(line.text,x,y);return;}
-      let xx=x;words.forEach((word,i)=>{doc.text(word,xx,y);xx+=widths[i]+gap;});
-    };
+    const drawJustifiedLine=(line,x,y,w,size)=>{doc.setFontSize(size);doc.setTextColor(...ink);const spaces=line.runs.filter(r=>r.text===' ').length;const extra=line.justify&&spaces?Math.max(0,(w-line.runs.reduce((a,r)=>a+r.width,0))/spaces):0;for(const r of line.runs){doc.setFont('helvetica',r.b?(r.i?'bolditalic':'bold'):(r.i?'italic':'normal'));doc.text(r.text,x,y);if(r.u){doc.setDrawColor(...ink);doc.setLineWidth(.15);doc.line(x,y+.5,x+r.width,y+.5);}x+=r.width+(r.text===' '?extra:0);}};
     const paragraph=(v,x,y,w,size=8,maxY=H-17)=>{
       const lines=paragraphLines(v,w,size),lh=size*.44;
       for(const line of lines){if(y+lh>maxY)break;drawJustifiedLine(line,x,y,w,size);y+=lh+(line.breakAfter?lh*.38:0);}
@@ -2246,8 +2246,14 @@ function nraSplitStructuredFactPaths(value, schoolYear){
         doc.setTextColor(...(diff&&!cell.head?orange:ink));
         const width=w-1.4;
         let label=cell.text;
-        while(label.length>1&&doc.getTextWidth(label)>width)label=label.slice(0,-2)+"…";
-        doc.text(label,x+w/2,yy+h/2+size*.16,{align:"center",baseline:"middle"});
+        if(!cell.head && /\s\([^)]*\)$/.test(label) && doc.getTextWidth(label)>width){
+          const parts=label.match(/^(.*?)\s(\([^)]*\))$/);
+          doc.text(parts[1],x+w/2,yy+h*.30,{align:"center",baseline:"middle"});
+          doc.text(parts[2],x+w/2,yy+h*.73,{align:"center",baseline:"middle"});
+        }else{
+          while(label.length>1&&doc.getTextWidth(label)>width)label=label.slice(0,-2)+"…";
+          doc.text(label,x+w/2,yy+h/2+size*.16,{align:"center",baseline:"middle"});
+        }
       }));
       return y+trs.length*rh;
     };
@@ -2258,7 +2264,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     y=write("Semaine "+iso+" — "+period,margin,y+2,9);
     y=title("Contexte général :",y+6);
     const example="Exemple de mise en page (à remplacer) : La semaine considérée fait apparaître des situations contrastées dans les établissements de l'académie. Les signalements nécessitent une lecture différenciée selon les territoires, les degrés d'enseignement et la nature des atteintes. Les EMAS assurent quotidiennement le renseignement et l'appui sur le terrain, en lien avec les services compétents.";
-    const context=document.getElementById("nra-Contexte_general").value.trim()||example;
+    const context=document.getElementById("nra-Contexte_general").textContent.trim()?nraGetRich("Contexte_general"):example;
     const contextLines=paragraphLines(context,usable,9),contextLh=9*.44;
     for(const line of contextLines){
       if(y+contextLh>H-25){doc.addPage();y=19;}
@@ -2268,7 +2274,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     if(y+37>H-18){doc.addPage();y=19;}
     y=title("Points saillants par départements :",y+10);
     const deps=["34","30","66","11"],gap=3,cw=(usable-3*gap)/4;
-    const content=deps.map(d=>paragraphLines(document.getElementById("nra-EMAS_"+d).value,cw-6,7.5));
+    const content=deps.map(d=>paragraphLines(nraGetRich("EMAS_"+d),cw-6,7.5));
     const positions=[0,0,0,0],lh=7.5*.44;
     let firstPanel=true;
     while(positions.some((pos,i)=>pos<content[i].length)){
@@ -2278,7 +2284,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
         const x=margin+i*(cw+gap);
         doc.setFillColor(235,240,245);doc.rect(x,top,cw,9,"F");doc.setDrawColor(175,188,200);
         doc.rect(x,top,cw,bottom-top);
-        write("EMAS "+d,x+3,top+6,9,true,cw-6);
+        write("EMAS "+d,x+3,top+6,9,true,cw-6); if(d==="34"){doc.setFontSize(9);const offset=doc.getTextWidth("EMAS 34 ");write("(DSDEN.34 et DSDEN.48)",x+3+offset,top+6,7,true,cw-6-offset);}
         let yy=bodyTop;
         while(positions[i]<content[i].length&&yy+lh<=bodyBottom){
           const line=content[i][positions[i]++];drawJustifiedLine(line,x+3,yy,cw-6,7.5);
@@ -2288,19 +2294,16 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       firstPanel=false;
     }
     // Page 2 — trois tableaux compacts, titres directement au-dessus.
-    doc.addPage();y=title("RECAPITULATIF ANNUEL :",16);
     const tables=cumulative.querySelectorAll("table");
-    y=drawTable(tables[0],y+1,43)+9;
-    y=title("Comparatif par département années scolaires 2025-2026 et 2026-2027",y);
-    y=drawTable(tables[1],y+1,51)+9;
-    y=title("Opérations cartables de la semaine N°"+String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,"0"),y);
-    y=drawTable(ops.querySelector('[data-scope="week"] table'),y+1,43,true);
-    // Page 3 — quatre graphiques à barres VERTICALES, disposition 2 x 2.
-    doc.addPage();
+    if([0,1,2].some(nraSelected)){doc.addPage();y=16;
+    if(nraSelected(0)){y=title("RECAPITULATIF ANNUEL :",y);y=drawTable(tables[0],y+1,43)+9;}
+    if(nraSelected(1)){y=title("Comparatif par département années scolaires 2025-2026 et 2026-2027",y);y=drawTable(tables[1],y+1,51)+9;}
+    if(nraSelected(2)){y=title("Opérations cartables de la semaine N°"+String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,"0"),y);y=drawTable(ops.querySelector('[data-scope="week"] table'),y+1,43,true);}}
+    if([3,4,5,6].some(nraSelected))doc.addPage();
     const boxes=[...charts.querySelectorAll(".nra-chart")].slice(0,4);
     const titles=["SUIVI TENDANCIEL HEBDOMADAIRE FE – 2025-2026 ET 2026-2027","FE HEBDOMADAIRE / DSDEN","DONNÉES HEBDOMADAIRES – ATTEINTES","DONNÉES HEBDOMADAIRES – VIOLENCES"];
     const firstWidth=usable*.40,secondWidth=usable-firstWidth-9,bh=81;
-    boxes.forEach((el,i)=>{
+    boxes.forEach((el,i)=>{if(!nraSelected(i+3))return;
       const bw=(i%2===0?firstWidth:secondWidth),x=margin+(i%2===0?0:firstWidth+9),top=16+Math.floor(i/2)*91;
       doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...blue);
       const heading=doc.splitTextToSize(titles[i],bw-5);
@@ -7608,8 +7611,11 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     const attackTitle=document.getElementById('analytics-attack-title');if(attackTitle)attackTitle.textContent=analyticsAttackLabel()+' — comparaison entre départements';
     const academy=analyticsDepartment==='all';if(terr)terr.classList.toggle('is-hidden',!academy);if(types)types.classList.toggle('analytics-full',!academy);if(deptTrend)deptTrend.classList.toggle('is-hidden',!academy);if(violTrend)violTrend.classList.toggle('is-hidden',!academy);
     if(academy){const dc=new Map();rows.forEach(r=>{const d=analyticsResolveDepartment(r);if(d)dc.set(d,(dc.get(d)||0)+1)});renderAnalyticsShareBars('analytics-territories',['11','30','34','48','66'].map(d=>[d,dc.get(d)||0]),rows.length);renderAnalyticsMultiDeptTrend('analytics-dept-trend',analyticsCurveRecords.filter(r=>analyticsDegree==='all'||r._degre===analyticsDegree),false);renderAnalyticsMultiDeptTrend('analytics-violence-trend',analyticsCurveRecords.filter(r=>analyticsDegree==='all'||r._degre===analyticsDegree),true);}
-    const em=new Map();rows.forEach(r=>{const key=analyticsEtabKey(r);if(!key)return;let o=em.get(key);if(!o)o={name:String(r[FIELD.ID_NOM]||'Établissement'),city:String(r[FIELD.VILLE]||''),dep:analyticsResolveDepartment(r),count:0,weeks:new Set()};o.count++;if(r._weekKey)o.weeks.add(r._weekKey);em.set(key,o)});
-    const threshold=Number(analyticsEtabThreshold)||0,search=normalizeText(analyticsEtabSearch.trim()),top=[...em.values()].filter(o=>o.count>=threshold&&(!search||normalizeText(o.name+' '+o.city+' '+o.dep).includes(search))).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,100),ee=document.getElementById('analytics-establishments');if(ee)ee.innerHTML=top.length?`<table class="analytics-table"><thead><tr><th>Établissement</th><th>Commune</th><th>Dépt.</th><th class="num">FE</th><th class="num" title="Nombre de semaines ISO distinctes de la période où l’établissement a au moins un FE">Semaines avec FE</th></tr></thead><tbody>${top.map(o=>`<tr><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.city)}</td><td>${escapeHtml(o.dep)}</td><td class="num">${o.count}</td><td class="num">${o.weeks.size}</td></tr>`).join('')}</tbody></table>`:'<div class="analytics-empty">Aucun établissement ne correspond à ce seuil.</div>';
+    const index=ANALYTICS_HISTORY_ORDER.indexOf(analyticsTable),years=[analyticsTable,ANALYTICS_HISTORY_ORDER[index+1],ANALYTICS_HISTORY_ORDER[index+2]],em=new Map();
+    const history=years.map(t=>analyticsHistoryRows(t,analyticsDepartment));
+    history.forEach((list,i)=>(list||[]).forEach(r=>{const key=analyticsEtabKey(r);if(!key)return;let o=em.get(key);if(!o){o={name:String(r[FIELD.ID_NOM]||'Établissement'),city:String(r[FIELD.VILLE]||''),dep:analyticsResolveDepartment(r),counts:history.map(h=>h===null?null:0),weeks:new Set()};em.set(key,o);}o.counts[i]++;if(i===0&&r._weekKey)o.weeks.add(r._weekKey);}));
+    const threshold=Number(analyticsEtabThreshold)||0,search=normalizeText(analyticsEtabSearch.trim()),top=[...em.values()].filter(o=>Math.max(...o.counts.map(v=>v||0))>=threshold&&(!search||normalizeText(o.name+' '+o.city+' '+o.dep).includes(search))).sort((a,b)=>(b.counts[0]||0)-(a.counts[0]||0)||Math.max(...b.counts)-Math.max(...a.counts)||a.name.localeCompare(b.name)).slice(0,100),ee=document.getElementById('analytics-establishments');if(ee)ee.innerHTML=top.length?`<div class="analytics-comparison-scroll"><table class="analytics-comparison-table"><thead><tr><th>Établissement</th><th>Commune</th><th>Dépt.</th>${[2,1,0].map(i=>`<th>${['N','N-1','N-2'][i]} — ${ANALYTICS_HISTORY_LABELS[years[i]]||'Indisponible'}</th>`).join('')}<th>Semaines avec FE (N)</th></tr></thead><tbody>${top.map(o=>`<tr><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.city)}</td><td>${escapeHtml(o.dep)}</td>${analyticsHistoryCells(o.counts)}<td>${o.weeks.size}</td></tr>`).join('')}</tbody></table></div><p class="analytics-comparison-foot">Variations par rapport à l’année précédente ; seuil atteint sur au moins une des trois années. 100 établissements maximum. n.c. : base nulle ; — : année indisponible.</p>`:'<div class="analytics-empty">Aucun établissement ne correspond à ce seuil.</div>';
+
   }
   async function loadAnalytics(){
     const keys=analyticsDateKeys(),token=++analyticsLoadToken,st=document.getElementById('analytics-status');
