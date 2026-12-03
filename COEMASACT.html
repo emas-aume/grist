@@ -95,6 +95,7 @@ select{background-color:#fff!important;color-scheme:light!important;}
 
 #emasMainTabs #annPhone{width:43px;height:43px;flex-shrink:0;background:white;color:#294b73;border:1px solid #d4ddea;border-radius:11px;display:grid;place-items:center;cursor:pointer} @media(max-width:650px){#emasMainTabs #annPhone{width:38px;height:38px}}
 #annDialog{background:var(--card)!important;color-scheme:light!important;width:min(950px,94vw);max-height:85vh;border:1px solid #d4ddea;border-radius:14px;padding:22px;color:#253247;box-shadow:0 12px 60px #0004}#annDialog::backdrop{background:#17203380}#annResults{max-height:55vh;overflow:auto;margin-top:12px}#annDialog input{background:#fff!important;color-scheme:light!important;width:100%;padding:12px;border:1px solid #c9d9ee;border-radius:8px}#annDialog .annRow{padding:12px;border-bottom:1px solid #e2e8f0;line-height:1.6}#annDialog .annSchool{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;color:inherit;font:inherit;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#annDialog .annSchoolName{flex:1;min-width:180px}#annDialog .annSchoolPhone{margin-left:auto;font-weight:400;white-space:nowrap}#annDialog .annSchoolArrow{font-size:18px;font-weight:700;line-height:1}#annDialog .annSchool:hover{background:#f2f7ff}#annDialog h3{font-size:12px;background:#f1f5f9;padding:9px;margin:8px 0}#annDetail{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:6px}.annContactLine{color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-width:0}.annContactLine svg{flex-shrink:0}
+.badge.responder{background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe}
 </style>
 <style>
 #emasMainTabs{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;padding:12px 20px;background:#fff;border-bottom:1px solid #dbe2ed;flex-wrap:wrap}
@@ -315,7 +316,7 @@ select{background-color:#fff!important;color-scheme:light!important;}
 <select id="dep"><option value="all">Tous départements</option><option>34</option><option>48</option></select>
 <select id="degree"><option value="all">Tous degrés</option><option value="1er">1er degré</option><option value="2nd">2nd degré</option></select>
 <select id="level"><option value="all">Tous niveaux</option><option value="2">Niveau 2</option><option value="3">Niveau 3</option></select>
-<select id="status"><option value="all">Tous statuts</option><option value="Non attribué">Non attribué</option><option value="En cours">En cours</option></select>
+<select id="status"><option value="all">Tous statuts</option><option value="Non attribué">Non attribué</option><option value="En cours">En cours</option><option value="Répondeur">Répondeur</option></select>
 <select id="equipierFilter"><option value="all">Tous équipiers</option></select>
 </div>
 <div class="hidden" id="etabMatches" style="margin-top:10px"></div>
@@ -326,13 +327,13 @@ select{background-color:#fff!important;color-scheme:light!important;}
 <section class="hidden" id="detailView">
 <div class="fe-nav-anchor" aria-hidden="true"></div><div class="fe-sticky-nav"><div class="top"><div class="actions"><button class="btn" id="back">← Retour</button><button class="btn" id="openEtab">Voir l’établissement</button></div><div class="actions"><span id="detailStatus"></span><button class="btn" id="exportFePdf" title="Exporter la fiche FE et son suivi au format PDF" type="button">PDF</button></div></div></div>
 <div class="card fe-source-card">
-<div class="sectiontitle"><div><h2 id="title"></h2><div class="muted" id="subtitle"></div><div class="detail-author" id="detailAuthor"></div><div id="annDetail"><span class="annContactLine"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L7.9 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 1.8 2.1z"/></svg><span id="annStandard"></span></span><button type="button" class="btn" id="annFromFE">Rechercher un numéro de téléphone</button></div></div><div class="actions"><div class="operational-id hidden" id="operationalId"></div><button class="btn assign-id-btn hidden" id="assignOperationalId" type="button">Numéroter le fait</button></div></div>
+<div class="sectiontitle"><div><h2 id="title"></h2><div class="muted" id="subtitle"></div><div class="detail-author" id="detailAuthor"></div><div id="annDetail"><span class="annContactLine"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L7.9 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 1.8 2.1z"/></svg><span id="annStandard"></span></span><button type="button" class="btn" id="annFromFE">Rechercher un numéro de téléphone</button></div></div><div class="actions"><div class="operational-id hidden" id="operationalId"></div></div></div>
 <div class="grid" id="sourceGrid"></div>
 </div>
 <div class="card" id="opsCard"><div class="sectiontitle"><h2>Suivi opérationnel</h2><span class="muted" id="saveMeta"></span></div>
 <div class="editgrid">
-<div class="field span2"><label>Équipier</label><select id="equipier"></select><div class="muted" id="currentEquipierInfo" style="margin-top:7px;font-size:12px"></div></div>
-<select aria-hidden="true" class="hidden" id="editStatus" tabindex="-1"><option>Non attribué</option><option>En cours</option></select>
+<div class="field"><label>Équipier</label><select id="equipier"></select><div class="muted" id="currentEquipierInfo" style="margin-top:7px;font-size:12px"></div></div>
+<div class="field"><label for="editStatus">Statut</label><select id="editStatus"><option>Non attribué</option><option>En cours</option><option>Répondeur</option><option disabled>Terminé</option></select></div>
 <div class="inline-edit-field" data-inline-field="emas"><div class="inline-edit-head"><span class="inline-edit-label">Traitement / accompagnement EMAS</span><button aria-label="Modifier le traitement EMAS" class="inline-edit-pencil" data-inline-edit="emas" title="Modifier" type="button">✎</button></div><div class="inline-edit-display" id="emasDisplay"></div><div class="inline-edit-editor hidden" id="emasEditor"><textarea id="emas"></textarea><div class="inline-edit-actions"><button class="btn" data-inline-cancel="emas" type="button">Annuler</button><button class="btn primary" data-inline-save="emas" type="button">Valider</button></div></div></div>
 <div class="inline-edit-field" data-inline-field="suivi"><div class="inline-edit-head"><span class="inline-edit-label">Suivi établissement</span><button aria-label="Modifier le suivi établissement" class="inline-edit-pencil" data-inline-edit="suivi" title="Modifier" type="button">✎</button></div><div class="inline-edit-display" id="suiviDisplay"></div><div class="inline-edit-editor hidden" id="suiviEditor"><textarea id="suivi"></textarea><div class="inline-edit-actions"><button class="btn" data-inline-cancel="suivi" type="button">Annuler</button><button class="btn primary" data-inline-save="suivi" type="button">Valider</button></div></div></div>
 <div class="inline-edit-field span2" data-inline-field="notes"><div class="inline-edit-head"><span class="inline-edit-label">Notes et informations internes</span><button aria-label="Modifier les notes internes" class="inline-edit-pencil" data-inline-edit="notes" title="Modifier" type="button">✎</button></div><div class="inline-edit-display" id="notesDisplay"></div><div class="inline-edit-editor hidden" id="notesEditor"><textarea id="notes"></textarea><div class="inline-edit-actions"><button class="btn" data-inline-cancel="notes" type="button">Annuler</button><button class="btn primary" data-inline-save="notes" type="button">Valider</button></div></div></div>
@@ -784,7 +785,7 @@ function startClaimHeartbeat(){if(claimHeartbeatTimer)clearInterval(claimHeartbe
 function statusOf(f){
   let s=suiviMap.get(feNumericKey(f.Numero_FE)),cl=activeClaimFor(f);
   if(isArchivedFact(f))return "Terminé";
-  if(cl)return "En cours";
+  if(cl)return s?.Statut==="Répondeur"?"Répondeur":"En cours";
   if(s)return s.Statut||"En cours";
   return sourceStatus(f);
 }
@@ -810,7 +811,7 @@ function hasSourceFollowup(f){
   const vals=[f.Suivi_etablissement,f.Accompagnement_EMAS,f.Notes_informations,f.Equipier,f.Date_traitement_EMS];
   return vals.some(v=>String(v??"").trim()&&!norm(v).includes("non renseigne")&&!norm(v).includes("non attrib"));
 }
-function badgeStatus(s){let c=s==="Terminé"?"done":s==="En cours"?"progress":"waiting",label=(!s||s==="Non attribué")?"N/A":s;return `<span class="badge ${c} status-badge">${esc(label)}</span>`}
+function badgeStatus(s){let c=s==="Terminé"?"done":s==="En cours"?"progress":s==="Répondeur"?"responder":"waiting",label=(!s||s==="Non attribué")?"N/A":s;return `<span class="badge ${c} status-badge">${esc(label)}</span>`}
 function factTypeBadges(v,level,structured){
   const paths=splitStructuredFactPaths(structured||v);
   const groups=new Map();
@@ -1778,7 +1779,7 @@ async function loadOperationalIds(){
   }
 }
 
-function operationalIdFor(f){return f?idByNumero.get(String(f.Numero_FE??"").trim())??null:null}
+function operationalIdFor(f){return f&&!isArchivedFact(f)&&isActiveFact(f)&&factDept(f)==="34"&&["1er","1er degre","premier degre"].includes(norm(f.Degre))?idByNumero.get(String(f.Numero_FE??"").trim())??null:null}
 async function searchOperationalId(id){
   const oid=Number(id);notice("Recherche de l’ID opérationnel "+oid+"…");
   await loadOperationalIds();
@@ -1802,90 +1803,10 @@ async function searchOperationalId(id){
   if(!found.length){notice("Le FE associé à l’ID opérationnel "+oid+" est introuvable dans les bases 34/48.","error");return}
   await loadSuiviFor(found);rows=found;page=1;render();await openFact(found[0]._source+":"+found[0].id);
 }
-async function assignOperationalId(){
-  if(!selected||isArchivedFact(selected)||!isActiveFact(selected))return;
-  const numero=String(selected.Numero_FE??"").trim();
-  const targetRowId=Number(selected.id);
-  const assertNoIdConflict=()=>{if(idConflictingFe.has(numero))throw new Error("Plusieurs ID opérationnels sont associés à ce FE dans ID_FE. Corrigez la table avant toute attribution.")};
-  const assertSameFact=()=>{if(!selected||Number(selected.id)!==targetRowId||String(selected.Numero_FE??"").trim()!==numero)throw new Error("La fiche affichée a changé pendant l’attribution. Opération annulée.")};
-  const btn=$("assignOperationalId");if(btn)btn.disabled=true;
-  let lockHeld=false;
-  try{
-    const liveFact=await api(T.CUR,{filter:{id:[targetRowId]},limit:1});
-    if(!liveFact.length||!isActiveFact(liveFact[0]))throw new Error("Ce FE a été désactivé ou n’existe plus dans la base courante.");
-
-    // L'affichage avant confirmation reste indicatif : le numéro définitif est calculé sous verrou.
-    await loadOperationalIds();assertNoIdConflict();
-    const existing=idByNumero.get(numero);
-    if(existing!=null){renderOperationalId();return}
-    const preview=Math.max(484,...idOccupied)+1;
-    const ok=await showModal({title:"Numéroter le fait ?",message:`Le prochain ID disponible est actuellement ${preview}. L’ID définitif sera recalculé au moment de l’attribution.`,confirmText:"Numéroter le fait",cancelText:"Annuler"});
-    if(!ok)return;
-    assertSameFact();
-
-    const idLock=await acquireEditLock("ID_GLOBAL","ATTRIBUTION");
-    if(!idLock)throw new Error("Une attribution d’ID opérationnel est déjà en cours. Réessayez dans quelques secondes.");
-    lockHeld=true;
-
-    assertSameFact();
-    // Toute la section critique se déroule sous le verrou global.
-    await requireOwnedEditLock("ID_GLOBAL","ATTRIBUTION");
-    const factAgain=await api(T.CUR,{filter:{id:[targetRowId]},limit:1});
-    if(!factAgain.length||!isActiveFact(factAgain[0]))throw new Error("Ce FE a été désactivé pendant l’attribution.");
-
-    await loadOperationalIds();assertNoIdConflict();
-    if(idByNumero.has(numero)){renderOperationalId();return}
-
-    let candidate=Math.max(484,...idOccupied)+1;
-    while(idOccupied.has(candidate))candidate++;
-
-    // Dernière relecture sous verrou : ni le FE ni le candidat ne doivent avoir été pris.
-    await requireOwnedEditLock("ID_GLOBAL","ATTRIBUTION");
-    const [sameFeBefore,sameIdBefore]=await Promise.all([
-      api(T.ID_FE,{filter:{Numero_FE:[numero]},limit:10}),
-      api(T.ID_FE,{filter:{ID_Centre_Op:[candidate]},limit:10})
-    ]);
-    if(sameFeBefore.length){await loadOperationalIds();renderOperationalId();return}
-    if(sameIdBefore.length)throw new Error(`L’ID ${candidate} vient d’être utilisé. Attribution annulée avant écriture.`);
-
-    await requireOwnedEditLock("ID_GLOBAL","ATTRIBUTION");
-    // Relecture du candidat et du FE au dernier instant avant création.
-    const [finalFe,finalId]=await Promise.all([
-      api(T.ID_FE,{filter:{Numero_FE:[numero]},limit:10}),
-      api(T.ID_FE,{filter:{ID_Centre_Op:[candidate]},limit:10})
-    ]);
-    if(finalFe.length||finalId.length)throw new Error("Une attribution concurrente a été détectée avant l'écriture. Recommencez l'opération.");
-    assertSameFact();
-    await grist.docApi.applyUserActions([["AddRecord",T.ID_FE,null,{Numero_FE:numero,ID_Centre_Op:candidate}]]);
-
-    // Validation post-écriture : garde-fou contre toute écriture externe contournant le widget.
-    const [sameFe,sameId]=await Promise.all([
-      api(T.ID_FE,{filter:{Numero_FE:[numero]},limit:10}),
-      api(T.ID_FE,{filter:{ID_Centre_Op:[candidate]},limit:10})
-    ]);
-    const validFe=sameFe.filter(r=>String(r.Numero_FE??"").trim()===numero);
-    const validId=sameId.filter(r=>Number(r.ID_Centre_Op)===candidate);
-    if(validFe.length!==1||validId.length!==1){
-      throw new Error(`Conflit d’attribution détecté pour l’ID ${candidate}. L’ID n’est pas considéré comme valide tant que le doublon n’est pas résolu.`);
-    }
-
-    await loadOperationalIds();render();if(selected&&Number(selected.id)===targetRowId)renderOperationalId();
-    toast(`ID opérationnel ${candidate} attribué au FE.`,"success","ID attribué",5000);
-  }catch(e){
-    await showModal({title:"Attribution impossible",message:e.message,type:"error"});
-  }finally{
-    if(lockHeld)await releaseEditLock("ID_GLOBAL","ATTRIBUTION");
-    if(btn)btn.disabled=false;
-  }
-}
 function renderOperationalId(){
-  const box=$("operationalId"),btn=$("assignOperationalId");if(!box||!btn)return;
-  const oid=operationalIdFor(selected);
-  const conflict=!!selected&&idConflictingFe.has(String(selected.Numero_FE??"").trim());
-  if(conflict){box.textContent="ID opérationnel : conflit dans ID_FE";box.classList.remove("hidden");btn.classList.add("hidden");return}
-  box.classList.toggle("level3",!!selected&&displayLevel(selected.Niveau)==="3");
-  if(oid!=null){box.textContent=String(oid);box.classList.remove("hidden");btn.classList.add("hidden")}
-  else{box.textContent="";box.classList.add("hidden");btn.classList.toggle("hidden",!selected||isArchivedFact(selected)||!isActiveFact(selected))}
+ const box=$("operationalId");if(!box)return;
+ const oid=operationalIdFor(selected);box.textContent=oid==null?"":String(oid);
+ box.classList.toggle("hidden",oid==null);box.classList.toggle("level3",!!selected&&displayLevel(selected.Niveau)==="3");
 }
 let exactSearchGeneration=0;
 async function searchExactFE(num){const generation=++exactSearchGeneration;
@@ -2246,7 +2167,7 @@ function editInlineField(id){if(!selected||isArchivedFact(selected))return;const
 function cancelInlineField(id){const s=selectedSuivi||sourceSuivi(selected);$(id).value=cleanDisplayText(s[INLINE_TEXT_FIELDS[id].source]||"");setInlineFieldDisplay(id,$(id).value)}
 async function saveInlineField(id){const btn=document.querySelector(`[data-inline-save="${id}"]`);if(btn)btn.disabled=true;try{const ok=await persistOps(null);if(ok){const s=selectedSuivi||sourceSuivi(selected);setInlineFieldDisplay(id,s[INLINE_TEXT_FIELDS[id].source]||$(id).value)}}finally{if(btn)btn.disabled=false}}
 function renderInlineTextFields(s,done){for(const [id,cfg] of Object.entries(INLINE_TEXT_FIELDS)){const value=cleanDisplayText(s[cfg.source]||"");$(id).value=value;setInlineFieldDisplay(id,value);const pencil=document.querySelector(`[data-inline-edit="${id}"]`);if(pencil)pencil.classList.toggle("hidden",done)}}
-function renderOps(){if(!document.getElementById("save")){location.reload();return}let cl=activeClaimFor(selected);let s=selectedSuivi||sourceSuivi(selected);if(cl)s={...s,Equipier:equipierRef(s.Equipier)||cl.Equipier,Statut:"En cours"};equipierSelectionTouched=false;const currentEqName=eqName(s.Equipier);if($("detailStatus"))$("detailStatus").innerHTML=badgeStatus(s.Statut||"Non attribué");$("currentEquipierInfo").innerHTML=`Attribution actuelle : ${equipierBadge(currentEqName)}`;const currentEq=eqMap.get(Number(s.Equipier));$("equipier").value=currentEq&&isAllowedEquipier(currentEq)?String(s.Equipier):"";$("editStatus").value=s.Statut||"Non attribué";setChoiceBox("Securisation",s.Securisation);setChoiceBox("Prevention",s.Prevention);setChoiceBox("Accompagnement",s.Accompagnement);setChoiceBox("Formation",s.Formation);setChoiceBox("Representation_Partenariat",s.Representation_Partenariat);$("treatmentDate").textContent=s.Date_traitement_EMS?`Première prise en charge EMAS : ${dateFR(s.Date_traitement_EMS)}`:"La date de première prise en charge sera enregistrée automatiquement au premier enregistrement.";const hasRealSuivi=!!selectedSuivi&&(
+function renderOps(){if(!document.getElementById("save")){location.reload();return}let cl=activeClaimFor(selected);let s=selectedSuivi||sourceSuivi(selected);if(cl)s={...s,Equipier:equipierRef(s.Equipier)||cl.Equipier,Statut:s.Statut==="Répondeur"?"Répondeur":"En cours"};equipierSelectionTouched=false;const currentEqName=eqName(s.Equipier);if($("detailStatus"))$("detailStatus").innerHTML=badgeStatus(s.Statut||"Non attribué");$("currentEquipierInfo").innerHTML=`Attribution actuelle : ${equipierBadge(currentEqName)}`;const currentEq=eqMap.get(Number(s.Equipier));$("equipier").value=currentEq&&isAllowedEquipier(currentEq)?String(s.Equipier):"";$("editStatus").value=s.Statut||"Non attribué";setChoiceBox("Securisation",s.Securisation);setChoiceBox("Prevention",s.Prevention);setChoiceBox("Accompagnement",s.Accompagnement);setChoiceBox("Formation",s.Formation);setChoiceBox("Representation_Partenariat",s.Representation_Partenariat);$("treatmentDate").textContent=s.Date_traitement_EMS?`Première prise en charge EMAS : ${dateFR(s.Date_traitement_EMS)}`:"La date de première prise en charge sera enregistrée automatiquement au premier enregistrement.";const hasRealSuivi=!!selectedSuivi&&(
   String(selectedSuivi.Suivi_etablissement||"").trim()||
   String(selectedSuivi.Accompagnement_EMAS||"").trim()||
   String(selectedSuivi.Notes_informations||"").trim()||
@@ -2256,7 +2177,7 @@ function renderOps(){if(!document.getElementById("save")){location.reload();retu
   choiceValues(selectedSuivi.Accompagnement).length||choiceValues(selectedSuivi.Formation).length||
   choiceValues(selectedSuivi.Representation_Partenariat).length||
   !["","non attribue"].includes(norm(selectedSuivi.Statut))
-);$("saveMeta").textContent=s.Derniere_modification?`Dernière modification : ${dateTimeFR(s.Derniere_modification)}${s.Modifie_par?" — "+s.Modifie_par:""}`:(hasRealSuivi?"Suivi existant":(!selectedSuivi&&hasSourceFollowup(selected)?"Suivi existant — issu des données FE":"Aucun suivi enregistré"));let done=(s.Statut||"Non attribué")==="Terminé";const lockedByOther=!!cl&&!claimOwnedByMe(cl);renderInlineTextFields(s,done||lockedByOther);$("toggleDone").textContent=done?"Réouvrir — En cours":"Terminer le fait";$("toggleDone").classList.toggle("finish",!done);["equipier","suivi","emas","notes","eleveSuivi"].forEach(id=>$(id).disabled=done||lockedByOther);document.querySelectorAll("[data-choice-field]").forEach(cb=>cb.disabled=done||lockedByOther);$("save").classList.toggle("hidden",done||lockedByOther);if(lockedByOther)$("saveMeta").textContent=`Prise en charge temporaire par ${claimOwnerName(cl)} — réservation active`;markOpsClean()}
+);$("saveMeta").textContent=s.Derniere_modification?`Dernière modification : ${dateTimeFR(s.Derniere_modification)}${s.Modifie_par?" — "+s.Modifie_par:""}`:(hasRealSuivi?"Suivi existant":(!selectedSuivi&&hasSourceFollowup(selected)?"Suivi existant — issu des données FE":"Aucun suivi enregistré"));let done=(s.Statut||"Non attribué")==="Terminé";const lockedByOther=!!cl&&!claimOwnedByMe(cl);renderInlineTextFields(s,done||lockedByOther);$("toggleDone").textContent=done?"Réouvrir — En cours":"Terminer le fait";$("toggleDone").classList.toggle("finish",!done);["equipier","editStatus","suivi","emas","notes","eleveSuivi"].forEach(id=>$(id).disabled=done||lockedByOther);document.querySelectorAll("[data-choice-field]").forEach(cb=>cb.disabled=done||lockedByOther);$("save").classList.toggle("hidden",done||lockedByOther);if(lockedByOther)$("saveMeta").textContent=`Prise en charge temporaire par ${claimOwnerName(cl)} — réservation active`;markOpsClean()}
 function pdfTextValue(v){
   if(v===null||v===undefined)return "";
   return String(v).replace(/\r/g,"").trim();
@@ -2792,7 +2713,7 @@ async function persistOps(forcedStatus=null){
   try{cl=await requireOwnedActiveClaim(numero)}
   catch(e){await showModal({title:"Enregistrement impossible",message:e.message,type:"error"});return false}
   let eq=equipierSelectionTouched?($("equipier").value?Number($("equipier").value):null):equipierRef(currentState.Equipier);if(claimOwnedByMe(cl)&&!equipierSelectionTouched&&!eq)eq=Number(currentEquipier.id);
-  let st=forcedStatus||$("editStatus").value;if(!forcedStatus&&st!=="Terminé")st="En cours";
+  let st=forcedStatus||$("editStatus").value;if(!forcedStatus&&!st)st="En cours";
   let now=Math.floor(Date.now()/1000);
   let fields={Equipier:eq,Statut:st,Suivi_etablissement:$("suivi").value.trim(),Accompagnement_EMAS:$("emas").value.trim(),Notes_informations:$("notes").value.trim(),Eleve_suivi:$("eleveSuivi").value.trim(),Securisation:activityChoicePayload("Securisation"),Prevention:activityChoicePayload("Prevention"),Accompagnement:activityChoicePayload("Accompagnement"),Formation:activityChoicePayload("Formation"),Representation_Partenariat:activityChoicePayload("Representation_Partenariat"),Derniere_modification:now,[ACTIVITY_SYNC_COLUMN]:degreeActivityTable(target)?ACTIVITY_SYNC_PENDING:ACTIVITY_SYNC_NA};
   $("save").disabled=true;$("toggleDone").disabled=true;
@@ -2901,7 +2822,7 @@ async function persistOps(forcedStatus=null){
 function updateFeLockUI(){
   if(!selected||isArchivedFact(selected)||!$("save"))return;
   const cl=activeClaimFor(selected),other=!!cl&&!claimOwnedByMe(cl),done=(selectedSuivi||sourceSuivi(selected)).Statut==="Terminé";
-  ["equipier","suivi","emas","notes","eleveSuivi"].forEach(id=>$(id).disabled=done||other);
+  ["equipier","editStatus","suivi","emas","notes","eleveSuivi"].forEach(id=>$(id).disabled=done||other);
   document.querySelectorAll("[data-choice-field]").forEach(cb=>cb.disabled=done||other);
   $("save").classList.toggle("hidden",done||other);
   if(other)$("saveMeta").textContent=`Prise en charge temporaire par ${claimOwnerName(cl)} — brouillon conservé`;
@@ -3034,7 +2955,7 @@ $("ambianceCancel").onclick=cancelAmbiance;
 $("ambianceSave").onclick=saveAmbiance;
 
 $("q").onkeydown=async e=>{if(e.key!=="Enter")return;e.preventDefault();let raw=$("q").value.trim();if(!raw){rows=[...currentRows];page=1;render();return}let idMatch=/^id\s*=\s*(\d+)$/i.exec(raw);if(idMatch){await searchOperationalId(idMatch[1])}else if(/^\d{6,}$/.test(raw)){await searchExactFE(raw)}else{rows=[...currentRows];page=1;render();await renderEtabMatches(raw)}};
-$("equipier").onchange=()=>{equipierSelectionTouched=true};["dep","degree","level","status","equipierFilter"].forEach(id=>$(id).onchange=()=>{page=1;render()});$("daySelect").onchange=()=>{loadCurrent()};$("weekSelect").onchange=()=>{populateDayOptions($("weekSelect").value);loadCurrent()};$("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};$("exportFePdf").onclick=exportCurrentFePdf;$("assignOperationalId").onclick=assignOperationalId;
+$("equipier").onchange=()=>{equipierSelectionTouched=true};["dep","degree","level","status","equipierFilter"].forEach(id=>$(id).onchange=()=>{page=1;render()});$("daySelect").onchange=()=>{loadCurrent()};$("weekSelect").onchange=()=>{populateDayOptions($("weekSelect").value);loadCurrent()};$("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};$("exportFePdf").onclick=exportCurrentFePdf;
 $("back").onclick=async()=>{if(!(await confirmLeaveIfDirty()))return;await releaseCurrentEditResources();opsCleanSnapshot=null;ambianceCleanSnapshot=null;const wasOperationalSearch=/^id\s*=\s*\d+$/i.test($("q").value.trim());if(wasOperationalSearch){$("q").value="";rows=[...currentRows];page=1;notice("")}selected=null;selectedSuivi=null;selectedEtab=null;establishmentLoadGeneration++;$("detailView").classList.add("hidden");$("listView").classList.remove("hidden");render()};$("openEtab").onclick=showEstablishment;$("etabBack").onclick=async()=>{if(!(await confirmLeaveIfDirty()))return;const lockUai=String(selectedEtab?.UAI||"").trim();await releaseEditLock("ETAB",lockUai);currentEtabLock=null;ambianceCleanSnapshot=null;$("etabView").classList.add("hidden");if(etabReturnTarget==="detail"&&selected){$("detailView").classList.remove("hidden");markOpsClean()}else{$("listView").classList.remove("hidden");render()}};$("save").onclick=saveOps;
 $("toggleDone").onclick=toggleDone;
 (async()=>{try{initIssueJournal();initActivityFields();
@@ -3046,7 +2967,9 @@ $("weekSelect").value=startupKey;
 loadPeriodOptions();
 await loadCurrent();
 // Les tâches volumineuses sont lancées après l'affichage initial et ne bloquent plus les FE.
-void loadOperationalIds().then(()=>render()).catch(e=>console.warn("Index ID_FE indisponible",e));
+let idRefreshBusy=false;
+async function refreshOperationalIds(){if(idRefreshBusy||document.hidden)return;idRefreshBusy=true;try{await loadOperationalIds();render();if(selected)renderOperationalId()}catch(e){console.warn("Index ID_FE indisponible",e)}finally{idRefreshBusy=false}}
+void refreshOperationalIds();setInterval(refreshOperationalIds,30000);
 // Aucun balayage annuel des FE : les périodes sont un calendrier local.
 void detectCurrentEquipier().then(async()=>{await issueSync(true);if(!feNoticeReady){try{await feNoticeInitialize();}catch(e){console.warn("Notifications en attente d'identification :",e)}}}).catch(e=>console.warn(e));
 setInterval(()=>{if(!document.hidden)void issueSync()},60000);wireTemporaryClaimTriggers();startLiveRefresh();void initFeBell();startClaimHeartbeat();startEditLockHeartbeat();setInterval(retryDeferredActivity,30000);repairLegacyChoiceLists()}catch(e){console.error(e);notice("Erreur Grist : "+e.message,"error");$("body").innerHTML='<tr><td colspan="7" class="loading">Impossible de charger les données.</td></tr>'}})();
