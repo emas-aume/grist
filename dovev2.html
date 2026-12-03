@@ -9336,7 +9336,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     const [data,records,dep,date]=carteLast;
     const panels=carteNonEmptyPanels(carteCompositionPanels(layout,dep),records);
     if(!panels.length){carteStatus('Aucun FE sur la période : aucune carte à exporter.');return;}
-    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
     if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');
     for(let i=0;i<panels.length;i++){
       const host=document.createElement('div');
@@ -9380,7 +9380,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       const rows=normalizeFactRecords(raw).filter(r=>isWhiteNoteDisplayableRecord(r,dep)&&keys.includes(r._dateKey));
       const panels=carteNonEmptyPanels(nbMapPanels(layout,dep),rows);
       if(!panels.length){alert('Aucun FE sur la période : aucune carte à exporter.');return;}
-      const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
       if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');
       for(let i=0;i<panels.length;i++){
         const host=document.createElement('div');
@@ -9404,14 +9404,14 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       await loadDocumentsForBrq(period);if(selectedBrqPeriod!==period)throw Error('Période BRQ modifiée : relancez l’export.');
       const rows=getSelectedBrqRecords().filter(r=>Object.keys(carteNames).some(d=>isWhiteNoteDisplayableRecord(r,d)));
       const panels=carteNonEmptyPanels(carteCompositionPanels('degrees','acad'),rows);if(!panels.length){alert('Aucun FE sur la période.');return;}
-      const data=await carteLoad(),doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const data=await carteLoad(),doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
       const first=keys[0],last=keys.at(-1),a=formatLongDate(parseGristDate(first)),b=formatLongDate(parseGristDate(last)),range=first===last?'du '+a:'du '+a+' au '+b;
       for(let i=0;i<panels.length;i++){const svg=carteDraw(data,rows,'acad',last,{...panels[i],host:document.createElement('div'),mode:'points',names:true,communes:true,townnames:false,periodTitle:first===last?'En date du '+b:'Du '+a+' au '+b,periodSource:range,pageLabel:`Page ${i+1}/${panels.length}`});if(i)doc.addPage('a4','landscape');await doc.svg(svg,{x:0,y:0,width:297,height:210});}
       const fmt=k=>k.split('-').reverse().join('.');doc.save('Académie réseaux pédagogiques '+(panels.length===2?'1er et 2nd degrés':panels[0].first?'1er degré':'2nd degré')+' du '+fmt(first)+(first===last?'':' au '+fmt(last))+'.pdf');
     }catch(e){console.error(e);alert('Erreur export carte BRQ : '+e.message);}finally{button.disabled=false;}
   }
   function carteEffectiveLayout(){const layout=carteEl('layout').value;return layout==='single'&&carteDep==='34'&&carteEl('shape').value==='zpn'?'zpn':layout;}
-  async function carteExport(type){const layout=carteEffectiveLayout();if(type==='pdf'&&layout!=='single'){try{await carteExportCombined(layout);}catch(e){carteStatus('Erreur export : '+e.message);}return;}const svg=carteEl('preview').querySelector('svg');if(!svg)return;const name='CARTE_'+carteDep+'_'+(carteDate||'sans_date');try{if(type==='pdf'){const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');await doc.svg(svg,{x:0,y:0,width:297,height:210});doc.save(name+'.pdf');return;}const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});let url=URL.createObjectURL(blob);try{if(type==='png'){const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=3000;c.height=2121;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const png=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!png)throw Error('Export PNG impossible');URL.revokeObjectURL(url);url=URL.createObjectURL(png);}const a=document.createElement('a');a.href=url;a.download=name+'.'+type;a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(e){carteStatus('Erreur export : '+e.message);}}
+  async function carteExport(type){const layout=carteEffectiveLayout();if(type==='pdf'&&layout!=='single'){try{await carteExportCombined(layout);}catch(e){carteStatus('Erreur export : '+e.message);}return;}const svg=carteEl('preview').querySelector('svg');if(!svg)return;const name='CARTE_'+carteDep+'_'+(carteDate||'sans_date');try{if(type==='pdf'){const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');await doc.svg(svg,{x:0,y:0,width:297,height:210});doc.save(name+'.pdf');return;}const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});let url=URL.createObjectURL(blob);try{if(type==='png'){const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=3000;c.height=2121;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const png=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!png)throw Error('Export PNG impossible');URL.revokeObjectURL(url);url=URL.createObjectURL(png);}const a=document.createElement('a');a.href=url;a.download=name+'.'+type;a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(e){carteStatus('Erreur export : '+e.message);}}
 
 </script>
 
