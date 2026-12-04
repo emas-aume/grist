@@ -5619,6 +5619,29 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     ==================================================
   */
 
+const suiviTransmissionFormat=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function suiviTransmissionTime(v){
+  if(typeof v==='number')return Number.isFinite(v)&&v>0?(v<1e12?v*1000:v):NaN;
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(v??'').trim());
+  if(!m){const raw=String(v??'').trim();if(/^\d{10,13}(?:\.\d+)?$/.test(raw))return suiviTransmissionTime(Number(raw));if(/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw))return Date.parse(raw);return NaN;}
+  const [,d,mo,y,h,mi,se='0']=m, target=Date.UTC(+y,+mo-1,+d,+h,+mi,+se);
+  let ts=target;
+  for(let i=0;i<3;i++){
+    const parts=Object.fromEntries(suiviTransmissionFormat.formatToParts(new Date(ts)).map(p=>[p.type,p.value]));
+    const civil=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute,+parts.second);
+    ts+=target-civil;
+  }
+  const parts=Object.fromEntries(suiviTransmissionFormat.formatToParts(new Date(ts)).map(p=>[p.type,p.value]));
+  return +parts.year===+y&&+parts.month===+mo&&+parts.day===+d&&+parts.hour===+h&&+parts.minute===+mi&&+parts.second===+se?ts:NaN;
+}
+function suiviFactOrder(a,b){
+  const byNumber = getNumeroFE(b[FIELD.NUMERO_FE]) - getNumeroFE(a[FIELD.NUMERO_FE]);
+  if(selectedTableData !== CURRENT_FE_TABLE) return byNumber;
+  const x=suiviTransmissionTime(a.Date_de_transmission), y=suiviTransmissionTime(b.Date_de_transmission);
+  if(Number.isFinite(x) && Number.isFinite(y) && x!==y) return y-x;
+  if(Number.isFinite(x)!==Number.isFinite(y)) return Number.isFinite(x)?-1:1;
+  return byNumber;
+}
   function getFilteredRecords() {
 
     return allRecords.filter(function(record) {
@@ -5673,7 +5696,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
         degreeOk &&
         searchOk
       );
-    });
+    }).sort(suiviFactOrder);
   }
 
 
