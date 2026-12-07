@@ -8904,7 +8904,7 @@ function suiviFactOrder(a,b){
   function froAnalyze(rows){const pair=()=>[0,0], grid=(n)=>Array.from({length:n},pair);
     const count=pair(),cats=grid(7),levels=grid(4),nat=grid(4),matrix=Array.from({length:4},()=>grid(5)),relations=Array.from({length:4},()=>Array.from({length:5},()=>grid(5))),history=grid(6),exposure=grid(6),den=grid(6);
     for(const r of rows){const e=froEstab(r),degree=e&&froDegree(e);if(!degree||!isActiveFactRecord(r))continue;const d=degree==='1er'?0:1,c=new Set(froCategoriesOf(r)),a=froRoles(r[FIELD.AUTEURS],false),v=froRoles(r[FIELD.VICTIMES],true),staff=[1,2,3].some(i=>v.has(i));count[d]++;for(const i of c)cats[i][d]++;
-      const m=String(r[FIELD.NIVEAU]||'').match(/[123]/),l=m?Number(m[0])-1:3;levels[l][d]++;if(/^(true|1|oui)$/i.test(String(r.Remontee_nationale)))nat[l][d]++;
+      const m=String(r[FIELD.NIVEAU]||'').match(/[23]/),l=m?Number(m[0])-1:3;levels[l][d]++;if(/^(true|1|oui)$/i.test(String(r.Remontee_nationale)))nat[l][d]++;
       const kinds=[0,3,4,5,6];for(const i of a)for(const j of v){if(c.has(0))matrix[i][j][d]++;kinds.forEach((k,t)=>{if(c.has(k))relations[i][j][t][d]++;});}
       if(c.has(0)){[a.has(0)&&v.has(0),a.has(0)&&staff,a.has(1)&&staff,a.has(1)&&v.has(0),a.has(2)&&v.has(0),a.has(3)&&staff].forEach((ok,i)=>{if(ok)history[i][d]++;});}
       [0,3,4,0,0,0].forEach((k,i)=>{if(c.has(k)){den[i][d]++;if([staff,staff,staff,a.has(1),a.has(0)&&staff,a.has(1)&&staff][i])exposure[i][d]++;}});
@@ -8923,7 +8923,7 @@ function suiviFactOrder(a,b){
   async function froLoadActions(s){if(froEl('year').value!=='FE26_27_2')return null;try{const rows=tableDataToRows(await grist.docApi.fetchTable('SUIVI_FE26_27')),map=new Map();for(const r of rows){const k=String(r.Numero_FE);if(!map.has(k))map.set(k,[]);map.get(k).push(r);}const result=[];for(const [field,choices] of Object.entries(froActionChoices)){const total=[0,0],counts=choices.map(()=>[0,0]);for(const f of s.facts){const d=froDegree(froEstab(f))==='1er'?0:1,matched=new Set();for(const r of map.get(String(f.Numero_FE))||[]){const raw=r[field],values=Array.isArray(raw)?raw.filter(x=>x!=='L'):String(raw||'').split(/;\s*/);choices.forEach((c,i)=>{if(values.some(v=>froNorm(v)===froNorm(c)))matched.add(i);});}if(matched.size)total[d]++;for(const i of matched)counts[i][d]++;}result.push([field.replace('_',' et '),...total,froSum(total)]);choices.forEach((c,i)=>{if(froSum(counts[i]))result.push(['  – '+c,...counts[i],froSum(counts[i])]);});}return result;}catch(e){return null;}}
   function froBlocks(s,c){const a=froAnalyze(s.facts),n=s.groups.map(x=>x.length),np=s.groups.map(x=>x.filter(froPrivate).length),dec=s.declarants.map(x=>x.size),b=[];const add=(key,title,headers,rows,note='',heat=false)=>b.push({key,title,headers,rows,note,heat});const row=(label,p)=>[label,...p,froSum(p)],ratio=(label,p,q)=>[label,...[0,1,2].map(i=>froPct(i===2?froSum(p):p[i],i===2?froSum(q):q[i]))],h=['Indicateur','1er degré','2nd degré','Total'];
     add('facts','Établissements et signalements',h,[row('Établissements',n),row('Dont privés',np),row('Établissements déclarants',dec),ratio('Taux de déclaration',dec,n),row('FE recensés',s.totals),row('FE du privé',s.privates),ratio('Part des FE',s.totals,[s.all,s.all]).map((v,i)=>i===3?'100 %':v)]);
-    add('gravity','Gravité et remontées nationales',h,[...a.levels.map((p,i)=>[i===3?'Non renseigné':'Niveau '+(i+1),...p.map((v,d)=>v+' ('+a.nat[i][d]+')'),froSum(p)+' ('+froSum(a.nat[i])+')']),row('Total remontées nationales',a.nat.reduce((p,q)=>p.map((v,i)=>v+q[i]),[0,0]))],'FE (dont remontées nationales).');
+    add('gravity','Gravité et remontées nationales',h,[...a.levels.map((p,i)=>[i===3?'Non renseigné':'Niveau '+(i+1),...p.map((v,d)=>v+' ('+a.nat[i][d]+')'),froSum(p)+' ('+froSum(a.nat[i])+')']).filter((r,i)=>i!==0&&(i!==3||froSum(a.levels[3])>0)),row('Total remontées nationales',a.nat.reduce((p,q)=>p.map((v,i)=>v+q[i]),[0,0]))],'FE (dont remontées nationales).');
     const cmp=(label,fn)=>[label,...c.map(x=>froPair(fn(x))),froDelta(froSum(fn(c[2])),froSum(fn(c[1])))];
     add('compare','Comparaison sur trois années',['Typologie',...froYearNames,'Évol. N/N-1'],[cmp('Total FE',x=>x.count),...froCategories.map((v,i)=>cmp(v,x=>x.cats[i])),cmp('Niveau 3',x=>x.levels[2]),cmp('Remontées nationales',x=>x.nat.reduce((p,q)=>p.map((v,i)=>v+q[i]),[0,0]))],'Total (1er degré / 2nd degré). '+c.map(x=>x.from+' au '+x.to).join(' ; '));
     for(let d=0;d<2;d++)add('top'+(d+1),'Établissements les plus représentés — '+(d?'2nd':'1er')+' degré',['Établissement','FE','Part'],s.top[d].map(([name,v])=>[name,v,froPct(v,s.totals[d])]));
@@ -9052,7 +9052,7 @@ function suiviFactOrder(a,b){
       const widths=n===2?[CW-43,43]:[n===8?47:51,...Array(n-1).fill((CW-(n===8?47:51))/(n-1))];
       const numeric=(value,i)=>i>0 && /^[-+]?[\d\s.,]+(?:\s*%|\s+dont\s+\d+\s+privés)?$/.test(String(value??'').trim());
       const rowHeight=(vals)=>{
-        font(n>=8?7:8);
+        font(n>=6?7:8);
         return Math.max(5,...vals.map((v,i)=>pdf.splitTextToSize(String(v??''),widths[i]-3).length*3+1.8));
       };
       const draw=(vals,header=false,total=false,shade=false)=>{
@@ -9065,9 +9065,9 @@ function suiviFactOrder(a,b){
           if(header)pdf.setFillColor(232,238,243);
           else if(shade)pdf.setFillColor(248,250,252);
           if(heat&&!header&&i>0)pdf.setFillColor(...froHeat(v,max));
-          if(header||shade||(heat&&i>0))pdf.rect(x,y,widths[i],h,'FD');
-          else pdf.rect(x,y,widths[i],h,'S');
-          const size=n>=8?7:8;
+          if(header||shade||(heat&&i>0))pdf.rect(x,y,widths[i],h,'F');
+          else {pdf.line(x,y+h,x+widths[i],y+h);}
+          const size=n>=6?7:8;
           font(size,header||(false));
           if(heat&&!header&&i>0&&v/max>.65)pdf.setTextColor(255,255,255);
           const centered=header||numeric(value,i)||(i>0&&n>=4);
@@ -9097,11 +9097,19 @@ function suiviFactOrder(a,b){
         if(value)writeRichBlock(block,9,3);
       }
       const blocks=froBlocks(s,froCompareData).filter(b=>froPdfSelected(b.key));
-      if(blocks.length)nextPage();let previousGroup=0;
-      for(const b of blocks){const group=['exposure','matrix','relations'].includes(b.key)?1:['history','actions'].includes(b.key)?2:0;
-        if(group!==previousGroup&&y>TOP+1)nextPage();previousGroup=group;
-        heading(b.title);table(b.headers,b.key.startsWith('top')?b.rows.slice(0,froPdfTopCount()):b.rows,{heat:b.heat});if(b.note)write(b.note,7,false,2);
-      }
+      const by=Object.fromEntries(blocks.map(b=>[b.key,b]));
+      const purple=[151,103,179],blue=[65,108,165],muted=[102,112,133];
+      const blockTable=b=>{if(!b)return;heading(b.title);table(b.headers,b.rows,{heat:b.heat});if(b.note)write(b.note,7,false,2);};
+      const bar=(x,yy,w,h,v,max,color)=>{pdf.setFillColor(232,237,242);pdf.rect(x,yy,w,h,'F');pdf.setFillColor(...color);if(max>0&&v>0)pdf.rect(x,yy,w*Math.min(1,v/max),h,'F');};
+      const kpis=items=>{ensure(24);const w=CW/items.length;items.forEach(([value,label,detail],i)=>{const x=L+i*w; font(20,true,navy);pdf.text(String(value),x+2,y+7);font(8,true);pdf.text(pdf.splitTextToSize(label,w-5),x+2,y+12);font(7,false,muted);pdf.text(pdf.splitTextToSize(detail,w-5),x+2,y+20);});y+=27;};
+      const tops=()=>{const bs=[by.top1,by.top2].filter(Boolean);if(!bs.length)return;const lists=bs.map(b=>b.rows.slice(0,froPdfTopCount()));const max=Math.max(1,...lists.flatMap(r=>r.map(x=>Number(x[1]))));const w=(CW-5*(bs.length-1))/bs.length;const heights=lists.map(rows=>rows.map(r=>{font(7);return Math.max(10,pdf.splitTextToSize(String(r[0]),w-23).length*3+5);}));ensure(12+Math.max(...heights.map(h=>h.reduce((a,b)=>a+b,0))));heading('Établissements les plus représentés');const base=y;bs.forEach((b,i)=>{const x=L+i*(w+5);let yy=base;const color=b.key==='top1'?purple:blue;font(9,true,color);pdf.text(b.key==='top1'?'1er degré':'2nd degré',x,yy);yy+=5;lists[i].forEach((r,j)=>{font(7);const lines=pdf.splitTextToSize(String(r[0]),w-23);pdf.text(lines,x,yy);font(7,true);pdf.text(String(r[1])+' · '+r[2],x+w,yy,{align:'right'});bar(x,yy+lines.length*3-1,w,1.8,Number(r[1]),max,color);yy+=heights[i][j];});});y=base+5+Math.max(...heights.map(h=>h.reduce((a,b)=>a+b,0)))+3;};
+      if(blocks.length)nextPage();
+      if(by.facts){heading('Panorama territorial');const r=by.facts.rows;kpis([[r[4][3],'Faits établissements',r[4][1]+' / '+r[4][2]+' par degré'],[r[2][3]+' / '+r[0][3],'Établissements déclarants',r[3][3]+' du parc scolaire']]);const total=Number(r[4][3]),first=Number(r[4][1]);ensure(13);font(8,true);pdf.text('1er degré : '+r[6][1],L,y);pdf.text('2nd degré : '+r[6][2],W-R,y,{align:'right'});pdf.setFillColor(...blue);pdf.rect(L,y+2,CW,5,'F');if(total){pdf.setFillColor(...purple);pdf.rect(L,y+2,CW*first/total,5,'F');}y+=12;blockTable(by.facts);}
+      if(by.gravity){const r=by.gravity.rows,level=r.find(x=>x[0]==='Niveau 3'),nat=r.find(x=>x[0]==='Total remontées nationales');kpis([[String(level?.[3]||'0').split(' ')[0],'FE de niveau 3','Tous degrés'],[nat?.[3]||0,'Remontées nationales','Tous niveaux']]);blockTable(by.gravity);}
+      if(by.compare){heading('Évolution des signalements');const vals=by.compare.rows[0].slice(1,4).map(v=>String(v).match(/(\d+) \((\d+) \/ (\d+)\)/));const max=Math.max(1,...vals.map(v=>v?Number(v[1]):0));ensure(29);vals.forEach((v,i)=>{if(!v)return;const x=L+29,w=CW-42; font(8);pdf.text(by.compare.headers[i+1],L,y+3);pdf.setFillColor(...purple);pdf.rect(x,y,w*Number(v[2])/max,5,'F');pdf.setFillColor(...blue);pdf.rect(x+w*Number(v[2])/max,y,w*Number(v[3])/max,5,'F');pdf.text(v[1],W-R,y+3,{align:'right'});y+=8;});y+=3;blockTable(by.compare);}
+      tops();
+      if(by.exposure){if(y>TOP+1)nextPage();heading('Exposition des personnels');const r=by.exposure.rows;kpis(r.slice(0,3).map((v,i)=>[v[3].split(' (')[0],['Atteintes aux personnes','Violences physiques','Violences verbales'][i],v[3].split(' (')[1]?.replace(')','')+' FE']));ensure(42);r.slice(0,3).forEach(v=>{font(8);pdf.text(v[0],L,y);y+=3;[1,2].forEach((d,i)=>{const n=parseFloat(v[d].replace(',','.'));bar(L,y,CW-24,3,n||0,100,i?blue:purple);font(7);pdf.text(v[d].split(' (')[0],W-R,y+2.6,{align:'right'});y+=4;});y+=2;});blockTable(by.exposure);}
+      blockTable(by.matrix);blockTable(by.relations);blockTable(by.history);if(by.actions&&froActionData)blockTable(by.actions);
       // FRO : pied de page historique, sans séparateur ni filigrane.
       // Même mention discrète en haut à droite, sur chaque page.
       const pageCount=pdf.internal.getNumberOfPages();
