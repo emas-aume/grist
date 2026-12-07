@@ -1502,7 +1502,7 @@
       <label>Du<input id="fro-start" type="date" onchange="froDateChanged()"></label>
       <label>Au<input id="fro-end" type="date" onchange="froDateChanged()"></label>
     </div>
-    <div class="fro-actions nra-controls"><label>Brouillons<select id="fro-drafts" onchange="froLoadDraft()"><option value="">Nouveau brouillon</option></select></label><button type="button" onclick="froNew()">Nouvelle FRO</button><button type="button" onclick="froSave()">Enregistrer brouillon FRO</button><button type="button" onclick="froExportPdf()">Exporter PDF</button><button type="button" id="fro-map-export" onclick="froMapExport()" disabled>Carte</button><button type="button" id="fro-map-export-split" onclick="froMapExport(true)" disabled>Carte 1/2</button><button type="button" id="fro-generate" onclick="froRender()">Calculer les tableaux</button></div>
+    <div class="fro-actions nra-controls"><label>Brouillons<select id="fro-drafts" onchange="froLoadDraft()"><option value="">Nouveau brouillon</option></select></label><button type="button" onclick="froNew()">Nouvelle FRO</button><button type="button" onclick="froSave()">Enregistrer brouillon FRO</button><button type="button" onclick="froExportPdf()">Exporter PDF</button><button type="button" id="fro-map-export" onclick="froMapExport()" disabled>Carte</button><button type="button" id="fro-map-export-split" onclick="froMapExport(true)" disabled>Carte 1/2</button><button type="button" id="fro-map-export-att" onclick="froMapExportAtt()" disabled>Carte atteintes</button><button type="button" id="fro-generate" onclick="froRender()">Calculer les tableaux</button></div>
     <fieldset class="fro-pdf-options"><legend>Tableaux à inclure dans le PDF</legend>
       <p>Décochez les tableaux inutiles pour une FRO synthétique. Les calculs restent disponibles.</p>
       <div class="fro-pdf-options-grid">
@@ -9405,7 +9405,7 @@ function suiviFactOrder(a,b){
   }
 
   let froMapSeq=0,froMapTimer=null,froMapKey='',froMapSnapshot=null;
-  function froMapButtons(disabled){for(const id of ['map-export','map-export-split'])froEl(id).disabled=disabled;}
+  function froMapButtons(disabled){for(const id of ['map-export','map-export-split','map-export-att'])froEl(id).disabled=disabled;}
   function froMapRefresh(){
     const seq=++froMapSeq;clearTimeout(froMapTimer);froMapKey='';
     froMapSnapshot=null;froMapButtons(true);froEl('map-preview').replaceChildren();
@@ -9451,6 +9451,42 @@ function suiviFactOrder(a,b){
       froMapKey=JSON.stringify([network,year,from,to]);froMapButtons(false);
     }catch(e){if(seq===froMapSeq){host.replaceChildren();froEl('map-status').textContent='Carte indisponible : '+e.message;}}
   }
+  async function froMapExportAtt(){
+    const snapshot=froMapSnapshot,key=JSON.stringify(['network','year','start','end'].map(k=>froEl(k).value));
+    if(!snapshot||key!==froMapKey||froEl('map-export-att').disabled)return;
+    const [network,year,from,to]=JSON.parse(key),seq=froMapSeq;froMapButtons(true);
+    try{
+      const {facts,opts}=snapshot,scope=opts.scope;
+      const roots=['Atteintes aux personnes','Atteintes aux biens',"Atteintes à la sécurité, au climat de l'établissement",'Atteintes aux valeurs de la République'].map(nraNorm),colors=['#b84c54','#7788ae','#438b85','#d5a12b'],short=['AP','AB','SC','VR'],dc=['#a16ab7','#426da5'];
+      const stats=[{n:0,b:[0,0,0,0]},{n:0,b:[0,0,0,0]}];
+      for(const r of facts){const j=r._degre==='1er'?0:1,p=nraFactProfile(r,year);stats[j].n++;roots.forEach((k,i)=>{if(p.roots.has(k))stats[j].b[i]++;});}
+      const max=Math.max(1,...stats.flatMap(v=>v.b));
+      let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+      for(const z of scope)for(const ring of carteRings(z.g))for(const p of ring){const [x,y]=carteProject(...p);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}
+      if(![a,b,c,d].every(Number.isFinite)||c<=a||d<=b)throw Error('Contour territorial invalide.');
+      const scale=Math.min(440/(c-a),420/(d-b)),xy=(x,y)=>[500+(x-(a+c)/2)*scale,310-(y-(b+d)/2)*scale];
+      const host=document.createElement('div'),svg=carteNode(host,'svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 1000 707',width:1000,height:707,'font-family':'Arial, Helvetica, sans-serif'});
+      const node=(tag,attrs,text)=>carteNode(svg,tag,attrs,text),txt=(x,y,t,size=13,extra={})=>node('text',{x,y,'font-size':size,fill:'#173354',...extra},t);
+      node('rect',{width:1000,height:707,fill:'#fff'});
+      txt(500,32,opts.title+' — ATTEINTES',21,{'text-anchor':'middle','font-weight':'bold'});
+      txt(500,54,opts.periodTitle+' — '+facts.length+' FE',15,{'text-anchor':'middle'});
+      const edges=new Map();
+      for(const z of scope){const polygons=z.g.type==='Polygon'?[z.g.coordinates]:z.g.coordinates;for(const polygon of polygons){const rings=polygon.map(r=>r.map(p=>xy(...carteProject(...p)).map(v=>v.toFixed(2)).join(' ')));node('path',{d:rings.map(r=>r.map((p,i)=>(i?'L':'M')+p).join(' ')+' Z').join(' '),fill:'#e5edf3','fill-rule':'evenodd',stroke:'none'});for(const ring of rings)for(let i=0;i<ring.length;i++){const u=ring[i],v=ring[(i+1)%ring.length];if(u===v)continue;const k=u<v?u+'|'+v:v+'|'+u;if(edges.has(k))edges.delete(k);else edges.set(k,[u,v]);}}}
+      node('path',{d:[...edges.values()].map(([u,v])=>'M'+u+' L'+v).join(' '),fill:'none',stroke:'#62788d','stroke-width':0.9,'stroke-linecap':'round'});
+      stats.forEach((r,j)=>{const x=j?748:20,y=190,bx=j?550:450,cy=310,radius=r.n>stats[1-j].n?36*1.22:36;
+        node('path',{d:`M ${bx} ${cy} L ${j?x:x+232} ${cy}`,fill:'none',stroke:'#8293a5','stroke-width':1.1});
+        node('circle',{cx:bx,cy,r:radius,fill:dc[j],stroke:'#fff','stroke-width':1.5});txt(bx,cy+8,String(r.n),24,{'text-anchor':'middle',fill:'#fff','font-weight':'bold'});
+        node('rect',{x,y,width:232,height:240,rx:5,fill:'#fff',stroke:'#aab9c7'});
+        const base=y+205;node('line',{x1:x+12,y1:base,x2:x+220,y2:base,stroke:'#b6c1cb'});
+        r.b.forEach((v,k)=>{const xx=x+20+k*52,h=v/max*145;node('rect',{x:xx,y:base-h,width:32,height:h,fill:colors[k]});txt(xx+16,base-h-5,String(v),14,{'text-anchor':'middle'});txt(xx+16,base+18,short[k],12,{'text-anchor':'middle'});});
+      });
+      const legend=['1er degré','2nd degré','AP : Atteintes aux personnes','AB : Atteintes aux biens','SC : Atteintes à la sécurité et au climat scolaire','VR : Atteintes aux valeurs de la République'];
+      legend.forEach((label,i)=>{const y=505+i*17;if(i<2)node('circle',{cx:27,cy:y,r:5,fill:dc[i]});else node('rect',{x:22,y:y-5,width:10,height:10,fill:colors[i-2]});txt(40,y+4,label,11);});
+      txt(22,628,facts.length+' faits établissements',12,{'font-weight':'bold'});txt(22,645,stats[0].n+' dans le 1er degré',11);txt(22,662,stats[1].n+' dans le 2nd degré',11);txt(20,696,'Cellule Administrative et Renseignement - EMAS 34',9);
+      const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');await doc.svg(svg,{x:0,y:0,width:297,height:210});doc.save('CARTE_FRO_ATTEINTES_'+network.replace(/[^\p{L}\p{N}-]+/gu,'_')+'_'+from+'_'+to+'.pdf');
+    }catch(e){froEl('map-status').textContent='Export carte atteintes impossible : '+e.message;console.error(e);}finally{if(seq===froMapSeq&&key===froMapKey)froMapButtons(false);}
+  }
+
   async function froMapExport(split=false){const svg=froEl('map-preview').querySelector('svg'),key=JSON.stringify(['network','year','start','end'].map(k=>froEl(k).value)),snapshot=froMapSnapshot;if(!svg||key!==froMapKey||!snapshot)return;froMapButtons(true);const seq=froMapSeq;try{const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(split){const {data,facts,dep,to,opts}=snapshot;for(let i=0;i<2;i++){if(i)doc.addPage();const host=document.createElement('div');const page=carteDraw(data,facts,dep,to,{...opts,host,hideFroSummary:true,first:i===0,second:i===1,title:opts.title+' — '+(i===0?'1er DEGRÉ':'2nd DEGRÉ'),pageLabel:'Page '+(i+1)+'/2'});await doc.svg(page,{x:0,y:0,width:297,height:210});}}else await doc.svg(svg.cloneNode(true),{x:0,y:0,width:297,height:210});doc.save('CARTE_FRO_'+(split?'1_2_':'')+JSON.parse(key)[0].replace(/[^\p{L}\p{N}-]+/gu,'_')+'_'+JSON.parse(key)[2]+'_'+JSON.parse(key)[3]+'.pdf');}catch(e){froEl('map-status').textContent='Export impossible : '+e.message;}finally{if(seq===froMapSeq&&key===froMapKey)froMapButtons(false);}}
 
 
