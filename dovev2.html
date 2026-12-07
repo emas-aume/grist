@@ -9083,12 +9083,14 @@ function suiviFactOrder(a,b){
       }
       y+=after;
     };
+    const sectionGap=()=>y>TOP?4:0;
+    const headingHeight=value=>{font(11,true,navy);return sectionGap()+pdf.splitTextToSize(String(value),CW).length*4.5+2;};
     const heading=(value)=>{
-      font(11,true,navy);
+      ensure(headingHeight(value)+5);
+      y+=sectionGap();font(11,true,navy);
       const lines=pdf.splitTextToSize(String(value),CW);
-      ensure(6+lines.length*5);
-      if(y>TOP)y+=3;
-      write(value,11,true,1,navy);
+      lines.forEach((line,i)=>pdf.text(line,L,y+3.5+i*4.5));
+      y+=lines.length*4.5+2;
     };
     const dateFR=value=>{
       const m=String(value??'').match(/^(\d{4})[-\/](\d{2})[-\/](\d{2})$/);
@@ -9136,7 +9138,7 @@ function suiviFactOrder(a,b){
         if(y+h>H-BOTTOM){nextPage();heading(currentTableTitle+' — suite');draw(headers,true);}
         draw(row,false,isTotal,i%2===1);
       });
-      y+=3;
+      y+=1;
     };
     try{
       write(froEl('title').value||'Fiche de renseignement opérationnel',16,true,2,ink);
@@ -9151,16 +9153,16 @@ function suiviFactOrder(a,b){
       const blocks=froBlocks(s,froCompareData).filter(b=>froPdfSelected(b.key));
       const by=Object.fromEntries(blocks.map(b=>[b.key,b]));
       const purple=[151,103,179],blue=[65,108,165],muted=[102,112,133];
-      const blockTable=b=>{if(!b)return;const n=b.headers.length;const widths=n===2?[CW-43,43]:[n===8?47:51,...Array(n-1).fill((CW-(n===8?47:51))/(n-1))];const rh=(r,head=false)=>{font(n>=6?7:8,head);return Math.max(4.8,...r.map((v,i)=>pdf.splitTextToSize(String(v??''),widths[i]-3).length*3+1.5));};font(11,true,navy);const titleH=pdf.splitTextToSize(b.title,CW).length*5.73+5;const full=titleH+rh(b.headers,true)+b.rows.reduce((sum,r)=>sum+rh(r),0)+3;const minimum=titleH+rh(b.headers,true)+b.rows.slice(0,2).reduce((sum,r)=>sum+rh(r),0);ensure(full<=H-BOTTOM-TOP?full:minimum);currentTableTitle=b.title;heading(b.title);table(b.headers,b.rows,{heat:b.heat});};
+      const blockTable=b=>{if(!b)return;const n=b.headers.length;const widths=n===2?[CW-43,43]:[n===8?47:51,...Array(n-1).fill((CW-(n===8?47:51))/(n-1))];const rh=(r,head=false)=>{font(n>=6?7:8,head);return Math.max(4.8,...r.map((v,i)=>pdf.splitTextToSize(String(v??''),widths[i]-3).length*3+1.5));};font(11,true,navy);const titleH=headingHeight(b.title);const full=titleH+rh(b.headers,true)+b.rows.reduce((sum,r)=>sum+rh(r),0)+1;const minimum=titleH+rh(b.headers,true)+b.rows.slice(0,2).reduce((sum,r)=>sum+rh(r),0);ensure(full<=H-BOTTOM-TOP?full:minimum);currentTableTitle=b.title;heading(b.title);table(b.headers,b.rows,{heat:b.heat});};
       const bar=(x,yy,w,h,v,max,color)=>{pdf.setFillColor(232,237,242);pdf.rect(x,yy,w,h,'F');pdf.setFillColor(...color);if(max>0&&v>0)pdf.rect(x,yy,w*Math.min(1,v/max),h,'F');};
-      const kpis=items=>{ensure(21);const w=CW/items.length;items.forEach(([value,label,detail],i)=>{const x=L+i*w; font(20,true,navy);pdf.text(String(value),x+2,y+7);font(8,true);pdf.text(pdf.splitTextToSize(label,w-5),x+2,y+12);font(7,false,muted);pdf.text(pdf.splitTextToSize(detail,w-5),x+2,y+17);});y+=21;};
+      const kpis=items=>{const w=CW/items.length;const measured=items.map(([value,label,detail])=>{font(8,true);const labels=pdf.splitTextToSize(String(label),w-5);font(7,false,muted);const details=pdf.splitTextToSize(String(detail??''),w-5);return {value,labels,details};});const h=Math.max(...measured.map(m=>12+m.labels.length*3.2+m.details.length*3+2));ensure(h);measured.forEach((m,i)=>{const x=L+i*w; font(20,true,navy);pdf.text(String(m.value),x+2,y+7);font(8,true);m.labels.forEach((v,j)=>pdf.text(v,x+2,y+12+j*3.2));font(7,false,muted);m.details.forEach((v,j)=>pdf.text(v,x+2,y+12+m.labels.length*3.2+j*3));});y+=h;};
       const tops=()=>{const bs=[by.top1,by.top2].filter(Boolean);if(!bs.length)return;const lists=bs.map(b=>b.rows.slice(0,froPdfTopCount()));const max=Math.max(1,...lists.flatMap(r=>r.map(x=>Number(x[1]))));const w=(CW-5*(bs.length-1))/bs.length;const heights=lists.map(rows=>rows.map(r=>{font(7);return Math.max(7.5,pdf.splitTextToSize(String(r[0]),w-23).length*3+3.5);}));ensure(18+Math.max(...heights.map(h=>h.reduce((a,b)=>a+b,0))));heading('Établissements les plus représentés');const base=y;bs.forEach((b,i)=>{const x=L+i*(w+5);let yy=base;const color=b.key==='top1'?purple:blue;font(9,true,color);pdf.text(b.key==='top1'?'1er degré':'2nd degré',x,yy);yy+=5;lists[i].forEach((r,j)=>{font(7);const lines=pdf.splitTextToSize(String(r[0]),w-23);pdf.text(lines,x,yy);font(7,true);pdf.text(String(r[1])+' · '+r[2],x+w,yy,{align:'right'});bar(x,yy+lines.length*3-1,w,1.8,Number(r[1]),max,color);yy+=heights[i][j];});});y=base+5+Math.max(...heights.map(h=>h.reduce((a,b)=>a+b,0)))+3;};
       if(blocks.length)nextPage();
       if(by.facts){ensure(42);heading('Panorama territorial');const r=by.facts.rows;kpis([[r[4][3],'Faits établissements',r[4][1]+' / '+r[4][2]+' par degré'],[r[2][3]+' / '+r[0][3],'Établissements déclarants',r[3][3]+' des établissements scolaires']]);const total=Number(r[4][3]),first=Number(r[4][1]);ensure(13);font(8,true);pdf.text('1er degré : '+r[6][1],L,y);pdf.text('2nd degré : '+r[6][2],W-R,y,{align:'right'});pdf.setFillColor(...blue);pdf.rect(L,y+2,CW,5,'F');if(total){pdf.setFillColor(...purple);pdf.rect(L,y+2,CW*first/total,5,'F');}y+=12;blockTable(by.facts);}
       if(by.gravity){const r=by.gravity.rows,level=r.find(x=>x[0]==='Niveau 3'),nat=r.find(x=>x[0]==='Total remontées nationales');kpis([[String(level?.[3]||'0').split(' ')[0],'FE de niveau 3','Tous degrés'],[nat?.[3]||0,'Remontées nationales','Tous niveaux']]);blockTable(by.gravity);}
       if(by.compare){ensure(42);heading('Évolution des signalements');const vals=by.compare.rows[0].slice(1,4).map(v=>String(v).match(/(\d+) \((\d+) \/ (\d+)\)/));const max=Math.max(1,...vals.map(v=>v?Number(v[1]):0));ensure(29);vals.forEach((v,i)=>{if(!v)return;const x=L+29,w=CW-42; font(8);pdf.text(by.compare.headers[i+1],L,y+3);pdf.setFillColor(...purple);pdf.rect(x,y,w*Number(v[2])/max,5,'F');pdf.setFillColor(...blue);pdf.rect(x+w*Number(v[2])/max,y,w*Number(v[3])/max,5,'F');pdf.text(v[1],W-R,y+3,{align:'right'});y+=8;});y+=3;blockTable(by.compare);}
       tops();
-      if(by.exposure){ensure(33);heading('Exposition des personnels');const r=by.exposure.rows;kpis(r.slice(0,3).map((v,i)=>[v[3].split(' (')[0],['Atteintes aux personnes','Violences physiques','Violences verbales'][i],v[3].split(' (')[1]?.replace(')','')+' FE']));ensure(36);r.slice(0,3).forEach(v=>{font(8);pdf.text(v[0],L,y);y+=3;[1,2].forEach((d,i)=>{const n=parseFloat(v[d].replace(',','.'));bar(L,y,CW-24,3,n||0,100,i?blue:purple);font(7);pdf.text(v[d].split(' (')[0],W-R,y+2.6,{align:'right'});y+=3.5;});y+=1;});blockTable(by.exposure);}
+      if(by.exposure){ensure(headingHeight('Exposition des personnels')+21);heading('Exposition des personnels');const r=by.exposure.rows;kpis(r.slice(0,3).map((v,i)=>[v[3].split(' (')[0],['Atteintes aux personnes','Violences physiques','Violences verbales'][i],v[3].split(' (')[1]?.replace(')','')+' FE']));ensure(42);r.slice(0,3).forEach(v=>{font(8);pdf.text(v[0],L,y+2.8);y+=5;[1,2].forEach((d,i)=>{const n=parseFloat(v[d].replace(',','.'));bar(L,y,CW-24,2.7,n||0,100,i?blue:purple);font(7);pdf.text(v[d].split(' (')[0],W-R,y+2.3,{align:'right'});y+=3.5;});y+=2;});blockTable(by.exposure);}
       blockTable(by.matrix);blockTable(by.relations);blockTable(by.history);if(by.actions&&froActionData)blockTable(by.actions);
       // FRO : pied de page historique, sans séparateur ni filigrane.
       // Même mention discrète en haut à droite, sur chaque page.
