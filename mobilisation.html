@@ -480,7 +480,7 @@ const coAntenna=e=>{const a=String(e?.Antenne_EMAS||'').trim().toUpperCase().rep
 const coDeptAntenna=d=>String(d)==='48'?'34':String(d);
 const coAllowed=d=>CO_SCOPE.depts.includes(String(d));
 const coScopeLabel=()=>CO_SCOPE.antenna==='X'?'Académie':CO_SCOPE.depts.join(' et ');
-const coActivityTable=a=>a==='34'?'ACTIVITES_EMAS':'ACTIVITES_EMS'+a;
+const coActivityTable=a=>'ACTIVITES_EMS'+a;
 const ALLOWED_EQUIPIER_NAMES=["Guillaume","Gilles","Patrick","Mathilde","Jean-Marc","Christophe","Bastien","Rachida","François","Frederic","Thierry","Philippe"];
 function isAllowedEquipier(e){return !!e&&!!coAntenna(e)&&(CO_SCOPE.antenna==='X'||coAntenna(e)===CO_SCOPE.antenna);}
 const PAGE=25; let tokenInfo=null,currentRows=[],rows=[],suiviMap=new Map(),eqMap=new Map(),etabMap=new Map(),page=1,selected=null,selectedSuivi=null,selectedEtab=null,selectedEtabSuivi=null,etabReturnTarget="list",equipierSelectionTouched=false,opsCleanSnapshot=null,ambianceCleanSnapshot=null,idFeRows=[],idByNumero=new Map(),numeroById=new Map(),idConflictingFe=new Set(),idConflictingIds=new Set(),idOccupied=new Set();
@@ -1362,18 +1362,18 @@ function feNoticeRestore(row){
 }
 // Les écritures de cet onglet sont sérialisées et fusionnées avec la dernière lecture.
 let feNoticeWriteQueue=Promise.resolve();
-function feNoticeMergeHistory(local,remote){
+function feNoticeMergeHistory(local,remote,allowed=feNoticeAllowedDepartment,index=feTransmissionIndex){
   const byNumber=new Map();
   for(const item of [...remote,...local]){
     if(!item||!Number.isFinite(Number(item.id)))continue;
     const key=feNoticeKey(item);if(!key)continue;
-    const fact=feTransmissionIndex?.get(key);
+    const fact=index?.get(key);
     // Une lecture partielle ou un FE ancien ne doit pas effacer un état individuel.
     const prev=byNumber.get(key);
     const merged={...prev,...item,...(fact||{}),read:Boolean(prev?.read||item.read),deleted:Boolean(prev?.deleted||item.deleted)};
     byNumber.set(key,merged);
   }
-  return feNoticeTrim([...byNumber.values()].sort((a,b)=>Number(b.arrived)-Number(a.arrived)));
+  return [...byNumber.values()].filter(x=>Number(x.arrived)>=feNoticeWindowStart()&&Number(x.arrived)<=Date.now()&&allowed(x)).sort((a,b)=>Number(b.arrived)-Number(a.arrived));
 }
 function feNoticePersist(viewedAt=null){
   const pending=feNoticeWriteQueue.catch(()=>{}).then(async()=>{
@@ -1460,11 +1460,13 @@ async function recentFE(force=false){
 // des autres équipiers, sans modifier leur état de lecture ni leurs suppressions.
 let feFanoutBusy=false;
 async function feNoticeFanout(recent){
-  if(feFanoutBusy||!feNoticeReady||!recent?.length)return;
+  if(feFanoutBusy||!feNoticeReady||!identityVerified||CO_SCOPE.antenna!=='X'||!recent?.length)return;
   feFanoutBusy=true;
   try{
     const [members,boxes]=await Promise.all([apiAllPaged(T.EQ,{pageSize:500,maxRows:5000}),apiAllPaged(T.NOTIF,{pageSize:500,maxRows:5000})]);
-    const emails=[...new Set(members.map(m=>normalizedEmail(m.Email||m.email)).filter(Boolean))];
+    const recipients=new Map();
+    for(const m of members){const email=normalizedEmail(m.Email||m.email);if(!email)continue;const a=coAntenna(m);recipients.set(email,recipients.has(email)?null:a);}
+    const emails=[...recipients.keys()].filter(email=>recipients.get(email));
     const rowsByEmail=new Map();
     for(const row of boxes){const email=normalizedEmail(row.Email);if(!email)continue;
       if(!rowsByEmail.has(email))rowsByEmail.set(email,[]);rowsByEmail.get(email).push(row);
@@ -1490,7 +1492,9 @@ async function feNoticeFanout(recent){
       let history;
       try{history=JSON.parse(String(row.Historique_JSON||"[]"));if(!Array.isArray(history))continue}catch(e){continue}
       const cursor=Number(row.Dernier_FE_ID)||0;
-      const newRows=recent.filter(f=>Number(f.id)>cursor);
+      const antenna=recipients.get(email);
+      const allowed=item=>{const d=depCode(item?.departement);return ['11','30','34','48','66'].includes(d)&&(antenna==='X'||coDeptAntenna(d)===antenna);};
+      const newRows=recent.filter(f=>Number(f.id)>cursor&&allowed({departement:factDept(f)}));
       const newest=Math.max(cursor,...recent.map(f=>Number(f.id)||0));
       if(!newRows.length||newest===cursor)continue;
       const fresh=newRows.filter(isCurrentOperationalFact).map(f=>({
@@ -1499,7 +1503,7 @@ async function feNoticeFanout(recent){
         etab:String(f.Etablissement||'Établissement non renseigné'),ville:String(f.Ville||''),
         departement:factDept(f),arrived:feTransmissionTime(f.Date_de_transmission),read:false,deleted:false
       }));
-      const merged=feNoticeMergeHistory(fresh,history);
+      const merged=feNoticeMergeHistory(fresh,history,allowed,null);
       await grist.docApi.applyUserActions([["UpdateRecord",T.NOTIF,row.id,{
         Dernier_FE_ID:newest,Historique_JSON:JSON.stringify(merged)
       }]]);
@@ -3159,7 +3163,7 @@ setInterval(()=>{if(!document.hidden)void issueSync()},60000);wireTemporaryClaim
 </div><script>(function(){
 
 'use strict';
-const TABLE='ACTIVITES_EMAS'; // legacy identifier retained
+const TABLE='ACTIVITES_EMS34'; // identifiant harmonisé
 const scope=window.CO_SCOPE, activityRefs=new Map(), activityKeys=new Map();let activitySeq=0;
 function activityVirtual(table,id){const key=table+':'+id;if(!activityKeys.has(key)){activityKeys.set(key,++activitySeq);activityRefs.set(activitySeq,{table,id});}return activityKeys.get(key);}
 function activityRef(id){const ref=activityRefs.get(id);if(!ref)throw Error('Activité introuvable');return ref;}
@@ -3252,7 +3256,7 @@ async function closeExpiredActivities(data){const candidates=baseParseRows(data)
 async function load(){if(activityLoading)return;activityLoading=true;try{await loadActivityData();}finally{activityLoading=false;}}
 async function loadActivityData(){if(!window.grist){setConnection('Hors Grist',false);toast('Ouvrez cette page comme widget personnalisé dans Grist, avec accès complet au document.','error');return;}try{let data=await activityFetch();let closureError=null;try{data=await closeExpiredActivities(data);}catch(e){closureError=e;}const firstActivityLoad=!connected;records=parseRows(data);connected=true;setConnection('Grist connecté',true);clearToast();render();if(firstActivityLoad){const target=$(view==='liste'?'activityRows':'calendar');if(view==='agenda'||view==='liste')window.coFadeBlock?.(target);}if(closureError)toast('Clôture automatique impossible : '+closureError.message,'error');}catch(e){connected=false;setConnection('Connexion indisponible',false);toast('Impossible de lire la table '+TABLE+' : '+(e.message||e)+'. Vérifiez le nom de la table et les autorisations du widget.','error');}}
 function nextId(){let max=0;for(let r of records){const m=/^ACT-(\d+)$/i.exec(r.ID_Activite||'');if(m)max=Math.max(max,Number(m[1]));}return 'ACT-'+String(max+1).padStart(4,'0');}
-function baseValues(){const o={};for(const c of COLS){if(c==='ID_Activite'||c==='Date_modification')continue;const el=$(c);if(!el)continue;let v=el.value.trim();if(['Date_debut','Date_fin'].includes(c))v=dateToGrist(v);else if(['Participants_prevus','Participants_reels'].includes(c))v=v===''?null:Number(v);o[c]=v===''?null:v;}o.Annee_scolaire=schoolYear($('Date_debut').value);o.Date_modification=Math.floor(Date.now()/1000);return o;}
+function baseValues(){const o={};for(const c of COLS){if(c==='ID_Activite'||c==='Date_modification')continue;const el=$(c);if(!el)continue;let v=el.value.trim();if(['Date_debut','Date_fin'].includes(c))v=dateToGrist(v);else if(['Departement','Participants_prevus','Participants_reels'].includes(c))v=v===''?null:Number(v);o[c]=v===''?null:v;}o.Annee_scolaire=schoolYear($('Date_debut').value);o.Date_modification=Math.floor(Date.now()/1000);return o;}
 async function deleteActivity(){
   if(busy||editingId===null)return;
   const r=records.find(x=>x.id===editingId);
