@@ -2281,8 +2281,8 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       if(deps.some(d=>!zones.some(z=>String(z.Departement)===d)))throw Error('Contours départementaux incomplets dans GEO_ZONES.');
       const bounds=zs=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const z of zs)for(const ring of carteRings(z.g))for(const p of ring){const [x,y]=carteProject(...p);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}return [a,b,c,d];};
       const [a,b,c,d]=bounds(zones),scale=Math.min(490/(c-a),520/(d-b)),xy=(x,y)=>[500+(x-(a+c)/2)*scale,350-(y-(b+d)/2)*scale];
-      const host=document.createElement('div'),svg=carteNode(host,'svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 1000 707',width:1000,height:707,'font-family':'Arial, Helvetica, sans-serif'});
-      const node=(tag,attrs,text)=>carteNode(svg,tag,attrs,text),txt=(x,y,t,size=13,extra={})=>node('text',{x,y,'font-size':size,fill:'#173354',...extra},t);
+      const host=document.createElement('div'),svg=carteNode(host,'svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 1000 707',width:1000,height:707,'font-family':'Arial, Helvetica, sans-serif','font-weight':'normal'});
+      const node=(tag,attrs,text)=>carteNode(svg,tag,attrs,text),txt=(x,y,t,size=13,extra={})=>node('text',{x,y,'font-size':size,'font-weight':'normal',fill:'#173354',...extra},t);
       node('rect',{width:1000,height:707,fill:'#fff'});txt(500,32,synth?'SYNTHÈSE RIS DU PREMIER TRIMESTRE':'ACADÉMIE DE MONTPELLIER — NRA S'+String(getISOWeekInfo(mon).week).padStart(2,'0'),21,{'text-anchor':'middle','font-weight':'bold'});txt(500,54,'Du '+nraDateText(mon)+' au '+nraDateText(sun)+' — '+profiles.length+' FE',15,{'text-anchor':'middle'});
       for(const dep of deps){
         const edges=new Map();
@@ -2312,7 +2312,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       txt(22,645,totals[0]+' dans le 1er degré'+(synth?' ('+degreePct(0)+')':''),11);
       txt(22,662,totals[1]+' dans le 2nd degré'+(synth?' ('+degreePct(1)+')':''),11);
       if(!synth)txt(20,696,'Cellule Administrative et Renseignement - EMAS',9);
-      const doc=targetDoc||new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(targetDoc)doc.addPage('a4','landscape');await doc.svg(svg,{x:0,y:0,width:297,height:210});if(targetDoc)return doc;if(synth)addEmasPdfBranding(doc,{watermark:false,header:false});doc.save(synth?'CARTE_SYNTHESE_TRIMESTRIELLE_2026.pdf':'CARTE_NRA_S'+String(getISOWeekInfo(mon).week).padStart(2,'0')+'_26_27.pdf');
+      const doc=targetDoc||new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(targetDoc)doc.addPage('a4','landscape');doc.setFont('helvetica','normal');await doc.svg(svg,{x:0,y:0,width:297,height:210});if(targetDoc)return doc;if(synth)addEmasPdfBranding(doc,{watermark:false,header:false});doc.save(synth?'CARTE_SYNTHESE_TRIMESTRIELLE_2026.pdf':'CARTE_NRA_S'+String(getISOWeekInfo(mon).week).padStart(2,'0')+'_26_27.pdf');
     }catch(e){if(targetDoc)throw e;alert('Export carte NRA impossible : '+e.message);console.error(e);}finally{button.disabled=false;button.textContent=original;}
   }
   async function synthExportCombined(){
