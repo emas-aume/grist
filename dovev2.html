@@ -2247,6 +2247,17 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       for(const r of raw){const id=String(r[FIELD.NUMERO_FE]||r.id||''),date=nraTransmissionDate(r);if(!id||seen.has(id)||!isActiveFactRecord(r)||!date||date<mon||date>sun)continue;seen.add(id);profiles.push(nraFactProfile(r,'FE26_27_2'));}
       const deps=['11','30','34','48','66'],roots=['Atteintes aux personnes','Atteintes aux biens',"Atteintes à la sécurité, au climat de l'établissement",'Atteintes aux valeurs de la République'].map(nraNorm),colors=['#b84c54','#7788ae','#438b85','#d5a12b'],short=['AP','AB','SC','VR'],degrees=['1er','2nd'],dc=['#a16ab7','#426da5'];
       const stats=deps.map(d=>degrees.map(deg=>{const rows=profiles.filter(p=>p.department===d&&p.degree===deg);return {n:rows.length,b:roots.map(k=>rows.filter(p=>p.roots.has(k)).length)};}));
+      // Parts départementales de tous les FE actifs de la semaine, indépendamment du degré.
+      const depCounts=deps.map(d=>profiles.filter(p=>p.department===d).length);
+      const depTotal=depCounts.reduce((sum,n)=>sum+n,0);
+      // Plus forts restes : affichage au dixième, total exactement égal à 100,0 %.
+      const shareUnits=depCounts.map(n=>depTotal?Math.floor(n*1000/depTotal):0);
+      if(depTotal){
+        const order=depCounts.map((n,i)=>({i,rest:(n*1000)%depTotal})).sort((a,b)=>b.rest-a.rest||a.i-b.i);
+        const missing=1000-shareUnits.reduce((sum,n)=>sum+n,0);
+        for(let i=0;i<missing;i++)shareUnits[order[i].i]++;
+      }
+      const depShares=shareUnits.map(n=>(n/10).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %');
       const max=Math.max(1,...stats.flat(2).flatMap(v=>v.b));
       const zones=data.z.filter(z=>z.Type_zone==='DEP'&&deps.includes(String(z.Departement))&&z.g);
       if(deps.some(d=>!zones.some(z=>String(z.Departement)===d)))throw Error('Contours départementaux incomplets dans GEO_ZONES.');
@@ -2271,9 +2282,10 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       const slots={'48':[748,78],'30':[748,265],'34':[20,105],'11':[20,310],'66':[748,452]};
       // Bulles au centre géographique approximatif du département ; encarts fixes hors carte.
       const anchors={'11':[2.45,43.10],'30':[4.15,44.00],'34':[3.40,43.60],'48':[3.50,44.55],'66':[2.48,42.60]};
-      deps.forEach((dep,i)=>{const [cx,cy]=xy(...carteProject(...anchors[dep])),[x,y]=slots[dep],left=x<500;node('path',{d:`M ${cx} ${cy} L ${left?x+232:x} ${y+78}`,fill:'none',stroke:'#8293a5','stroke-width':1.1});txt(cx,cy-26,carteNames[dep].toLocaleUpperCase('fr-FR'),10,{'text-anchor':'middle','font-weight':'bold'});degrees.forEach((deg,j)=>{const bx=cx+(j?20:-20),radius=stats[i][j].n>stats[i][1-j].n?17*1.22:17;node('circle',{cx:bx,cy,r:radius,fill:dc[j],stroke:'#fff','stroke-width':1.5});txt(bx,cy+4,String(stats[i][j].n),12,{'text-anchor':'middle',fill:'#fff','font-weight':'bold'});});node('rect',{x,y,width:232,height:158,rx:5,fill:'#fff',stroke:'#aab9c7'});txt(x+116,y+18,carteNames[dep]+' ('+dep+')',13,{'text-anchor':'middle','font-weight':'bold'});degrees.forEach((deg,j)=>{const gx=x+12+j*116,base=y+124;txt(gx+48,y+36,deg+' degré',11,{'text-anchor':'middle',fill:dc[j],'font-weight':'bold'});node('line',{x1:gx,y1:base,x2:gx+98,y2:base,stroke:'#b6c1cb'});stats[i][j].b.forEach((v,k)=>{const xx=gx+4+k*24,h=v/max*65;node('rect',{x:xx,y:base-h,width:16,height:h,fill:colors[k]});txt(xx+8,base-h-4,String(v),10,{'text-anchor':'middle'});txt(xx+8,base+13,short[k],9,{'text-anchor':'middle'});});});});
+      deps.forEach((dep,i)=>{const [cx,cy]=xy(...carteProject(...anchors[dep])),[x,y]=slots[dep],left=x<500;node('path',{d:`M ${cx} ${cy} L ${left?x+232:x} ${y+78}`,fill:'none',stroke:'#8293a5','stroke-width':1.1});txt(cx,cy-26,carteNames[dep].toLocaleUpperCase('fr-FR')+' — '+depShares[i],9,{'text-anchor':'middle','font-weight':'bold'});degrees.forEach((deg,j)=>{const bx=cx+(j?20:-20),radius=stats[i][j].n>stats[i][1-j].n?17*1.22:17;node('circle',{cx:bx,cy,r:radius,fill:dc[j],stroke:'#fff','stroke-width':1.5});txt(bx,cy+4,String(stats[i][j].n),12,{'text-anchor':'middle',fill:'#fff','font-weight':'bold'});});node('rect',{x,y,width:232,height:158,rx:5,fill:'#fff',stroke:'#aab9c7'});txt(x+116,y+18,carteNames[dep]+' ('+dep+') — '+depShares[i],12,{'text-anchor':'middle','font-weight':'bold'});degrees.forEach((deg,j)=>{const gx=x+12+j*116,base=y+124;txt(gx+48,y+36,deg+' degré',11,{'text-anchor':'middle',fill:dc[j],'font-weight':'bold'});node('line',{x1:gx,y1:base,x2:gx+98,y2:base,stroke:'#b6c1cb'});stats[i][j].b.forEach((v,k)=>{const xx=gx+4+k*24,h=v/max*65;node('rect',{x:xx,y:base-h,width:16,height:h,fill:colors[k]});txt(xx+8,base-h-4,String(v),10,{'text-anchor':'middle'});txt(xx+8,base+13,short[k],9,{'text-anchor':'middle'});});});});
       const legend=['1er degré','2nd degré','AP : Atteintes aux personnes','AB : Atteintes aux biens','SC : Atteintes à la sécurité et au climat scolaire','VR : Atteintes aux valeurs de la République'];
       legend.forEach((label,i)=>{const y=505+i*17;if(i<2)node('circle',{cx:27,cy:y,r:5,fill:dc[i]});else node('rect',{x:22,y:y-5,width:10,height:10,fill:colors[i-2]});txt(40,y+4,label,11);});
+      if(depTotal!==profiles.length)txt(500,680,'Parts calculées sur les '+depTotal+' FE rattachés aux cinq départements.',10,{'text-anchor':'middle'});
       const totals=degrees.map((_,j)=>stats.reduce((sum,row)=>sum+row[j].n,0));
       txt(22,628,(totals[0]+totals[1])+' faits établissements',12,{'font-weight':'bold'});
       txt(22,645,totals[0]+' dans le 1er degré',11);
