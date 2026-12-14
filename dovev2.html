@@ -2246,7 +2246,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       });y+=10;
     });
     // Identité graphique commune aux PDF NRA, NB, BRQ et statistiques :
-    // filigrane EMAS 34, mention de service et pagination.
+    // filigrane EMAS, mention de service et pagination.
     addEmasPdfBranding(doc);
     doc.save('NRA_Annexes_S'+String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,'0')+'_26_27.pdf');
   }
@@ -2311,7 +2311,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       const degreePct=j=>((j?(degreeTotal?1000-degreeShare:0):degreeShare)/10).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
       txt(22,645,totals[0]+' dans le 1er degré'+(synth?' ('+degreePct(0)+')':''),11);
       txt(22,662,totals[1]+' dans le 2nd degré'+(synth?' ('+degreePct(1)+')':''),11);
-      if(!synth)txt(20,696,'Cellule Administrative et Renseignement - EMAS 34',9);
+      if(!synth)txt(20,696,'Cellule Administrative et Renseignement - EMAS',9);
       const doc=targetDoc||new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(targetDoc)doc.addPage('a4','landscape');await doc.svg(svg,{x:0,y:0,width:297,height:210});if(targetDoc)return doc;if(synth)addEmasPdfBranding(doc,{watermark:false,header:false});doc.save(synth?'CARTE_SYNTHESE_TRIMESTRIELLE_2026.pdf':'CARTE_NRA_S'+String(getISOWeekInfo(mon).week).padStart(2,'0')+'_26_27.pdf');
     }catch(e){if(targetDoc)throw e;alert('Export carte NRA impossible : '+e.message);console.error(e);}finally{button.disabled=false;button.textContent=original;}
   }
@@ -4356,7 +4356,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
 
   function addEmasPdfBranding(doc, options = {}) {
     const totalPages = doc.getNumberOfPages();
-    const footerText = "Cellule Administrative et Renseignement - EMAS 34";
+    const footerText = "Cellule Administrative et Renseignement - EMAS";
 
     for (let pageIndex = 1; pageIndex <= totalPages; pageIndex += 1) {
       if (options.pages && !options.pages.includes(pageIndex)) continue;
@@ -4366,7 +4366,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
 
       /* Filigrane commun NB / BRQ / STATS : position fixe centrée sur la zone de tableau.
          Placé légèrement sous le centre géométrique de la page et incliné de façon à
-         avoir le « E » plus bas et le « 34 » plus haut. */
+         avoir le « E » plus bas et le « S » plus haut. */
       if (options.watermark !== false) {
       doc.saveGraphicsState();
       try {
@@ -4379,7 +4379,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       doc.setTextColor(90, 100, 115);
       const watermarkX = pageWidth / 2;
       const watermarkY = pageHeight * 0.61;
-      doc.text("E M A S 34", watermarkX, watermarkY, {
+      doc.text("E M A S", watermarkX, watermarkY, {
         align: "center",
         angle: 7
       });
@@ -9242,7 +9242,7 @@ function suiviFactOrder(a,b){
       // FRO : pied de page historique, sans séparateur ni filigrane.
       // Même mention discrète en haut à droite, sur chaque page.
       const pageCount=pdf.internal.getNumberOfPages();
-      const froBrand='Cellule Administrative et Renseignement - EMAS 34';
+      const froBrand='Cellule Administrative et Renseignement - EMAS';
       for(let page=1;page<=pageCount;page++){
         pdf.setPage(page);
         pdf.setFont('helvetica','normal');
@@ -9350,7 +9350,7 @@ function suiviFactOrder(a,b){
       const count=pdf.internal.getNumberOfPages();
       for(let i=1;i<=count;i++){
         pdf.setPage(i);pdf.setDrawColor(208,213,221);pdf.setLineWidth(.2);pdf.line(L,H-14,W-R,H-14);
-        font(7,'normal',muted);pdf.text('Cellule Administrative et Renseignement - EMAS 34',L,H-9);
+        font(7,'normal',muted);pdf.text('Cellule Administrative et Renseignement - EMAS',L,H-9);
         pdf.text('Page '+i+' / '+count,W-R,H-9,{align:'right'});
       }
       const filename=title.replace(/[\\/:*?"<>|]/g,'_').slice(0,100)+'.pdf';
@@ -9467,7 +9467,7 @@ function suiviFactOrder(a,b){
       atxt(22,628,opts.attackPanel.total+' faits établissements',12,{'font-weight':'bold'});atxt(22,645,opts.attackPanel.degreeTotal+' dans le '+(first?'1er':'2nd')+' degré',11);
     }
     const source=opts.periodSource??cartePeriodSource;if(opts.hideFroSummary){}else if(opts.froSummary){const n1=records.filter(r=>r._degre==='1er').length,n2=records.filter(r=>r._degre==='2nd').length;txt(500,658,`${records.length} faits établissements — ${n1} dans le 1er degré — ${n2} dans le 2nd degré`,9,{'text-anchor':'middle'});}else txt(500,658,source?(opts.scope?'Faits établissements — '+source:'Faits établissements transmis '+source):'Aucune transmission sélectionnée',11,{'text-anchor':'middle'});
-    const brand='Cellule Administrative et Renseignement - EMAS 34';const brandStyle={'font-family':'Helvetica, Arial, sans-serif','font-weight':'normal',fill:'#808080'};txt(959.6,23.6,brand,8.08,{...brandStyle,'text-anchor':'end'});txt(40.4,690.2,brand,8.08,brandStyle);txt(959.6,690.2,opts.pageLabel||'Page 1/1',8.08,{...brandStyle,'text-anchor':'end'});
+    const brand='Cellule Administrative et Renseignement - EMAS';const brandStyle={'font-family':'Helvetica, Arial, sans-serif','font-weight':'normal',fill:'#808080'};txt(959.6,23.6,brand,8.08,{...brandStyle,'text-anchor':'end'});txt(40.4,690.2,brand,8.08,brandStyle);txt(959.6,690.2,opts.pageLabel||'Page 1/1',8.08,{...brandStyle,'text-anchor':'end'});
     if(opts.host)return svg;carteStatus(records.length+' FE • '+groups.size+' groupe(s) établissement/degré • '+networks.length+' réseaux');carteEl('pdf').disabled=false;carteEl('png').disabled=false;
   }
 
@@ -9549,7 +9549,7 @@ function suiviFactOrder(a,b){
       });
       const legend=['1er degré','2nd degré','AP : Atteintes aux personnes','AB : Atteintes aux biens','SC : Atteintes à la sécurité et au climat scolaire','VR : Atteintes aux valeurs de la République'];
       legend.forEach((label,i)=>{const y=505+i*17;if(i<2)node('circle',{cx:27,cy:y,r:5,fill:dc[i]});else node('rect',{x:22,y:y-5,width:10,height:10,fill:colors[i-2]});txt(40,y+4,label,11);});
-      txt(22,628,facts.length+' faits établissements',12,{'font-weight':'bold'});txt(22,645,stats[0].n+' dans le 1er degré',11);txt(22,662,stats[1].n+' dans le 2nd degré',11);txt(20,696,'Cellule Administrative et Renseignement - EMAS 34',9);
+      txt(22,628,facts.length+' faits établissements',12,{'font-weight':'bold'});txt(22,645,stats[0].n+' dans le 1er degré',11);txt(22,662,stats[1].n+' dans le 2nd degré',11);txt(20,696,'Cellule Administrative et Renseignement - EMAS',9);
       const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');await doc.svg(svg,{x:0,y:0,width:297,height:210});doc.save('CARTE_FRO_ATTEINTES_'+network.replace(/[^\p{L}\p{N}-]+/gu,'_')+'_'+from+'_'+to+'.pdf');
     }catch(e){froEl('map-status').textContent='Export carte atteintes impossible : '+e.message;console.error(e);}finally{if(seq===froMapSeq&&key===froMapKey)froMapButtons(false);}
   }
