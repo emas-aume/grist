@@ -1206,7 +1206,7 @@
     <button id="tab-carte" class="bureau-tab" type="button" onclick="switchBureauTab('carte')">CARTOGRAPHIES</button>
     <button id="tab-nra" class="bureau-tab" type="button" onclick="switchBureauTab('nra')">NRA</button>
     <button id="tab-fro" class="bureau-tab" type="button" onclick="switchBureauTab('fro')">FRO</button>
-    <button id="tab-synth" class="bureau-tab" type="button" onclick="switchBureauTab('synth')">Synthèse</button>
+    <button id="tab-synth" class="bureau-tab" type="button" onclick="switchBureauTab('synth')">SYNTHÈSE</button>
     <button id="tab-statistiques" class="bureau-tab" type="button" onclick="switchBureauTab('statistiques')">STATISTIQUES</button>
     <button id="tab-redaction" class="bureau-tab" type="button" onclick="switchBureauTab('redaction')">RÉDACTION</button>
     <div class="data-year-control" id="data-year-control">
@@ -1498,7 +1498,7 @@
     </div>
   </section>
 
-<section class="section bureau-panel hidden-panel" id="synth-section"><h2>Synthèse académique du premier trimestre</h2><p class="muted">Année scolaire 2026-2027 — Du 31/08/2026 au 13/12/2026</p><div class="nra-controls"><button type="button" onclick="nraExportPdf(true)">Export PDF</button><button type="button" id="synth-map-export" onclick="nraExportMap(true)">Carte</button><button type="button" id="synth-combined-export" onclick="synthExportCombined()">Synthèse et carte</button></div><div class="nra-document">      <h4>Contexte général</h4>
+<section class="section bureau-panel hidden-panel" id="synth-section"><h2>SYNTHÈSE ACADÉMIQUE DU PREMIER TRIMESTRE</h2><p class="muted">Année scolaire 2026-2027 — Du 31/08/2026 au 13/12/2026</p><div class="nra-controls"><button type="button" onclick="nraExportPdf(true)">Export PDF</button><button type="button" id="synth-map-export" onclick="nraExportMap(true)">Carte</button><button type="button" id="synth-combined-export" onclick="synthExportCombined()">Synthèse et carte</button></div><div class="nra-document">      <h4>Contexte général</h4>
       <div class="redaction-toolbar nra-rich-toolbar"><button type="button" onmousedown="event.preventDefault()" onclick="synthFormat('Contexte_general','bold')"><b>G</b></button><button type="button" onmousedown="event.preventDefault()" onclick="synthFormat('Contexte_general','italic')"><i>I</i></button><button type="button" onmousedown="event.preventDefault()" onclick="synthFormat('Contexte_general','underline')"><u>S</u></button><button type="button" onmousedown="event.preventDefault()" onclick="synthFormat('Contexte_general','removeFormat')">Effacer</button></div><div id="synth-Contexte_general" class="nra-rich" contenteditable="true"></div>
       <h4>Points saillants par départements</h4>
       <div class="nra-departments">
@@ -2308,8 +2308,8 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       txt(22,628,(totals[0]+totals[1])+' faits établissements',12,{'font-weight':'bold'});
       txt(22,645,totals[0]+' dans le 1er degré',11);
       txt(22,662,totals[1]+' dans le 2nd degré',11);
-      txt(20,696,'Cellule Administrative et Renseignement - EMAS 34',9);
-      const doc=targetDoc||new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(targetDoc)doc.addPage('a4','landscape');await doc.svg(svg,{x:0,y:0,width:297,height:210});if(targetDoc)return doc;doc.save(synth?'CARTE_SYNTHESE_TRIMESTRIELLE_2026.pdf':'CARTE_NRA_S'+String(getISOWeekInfo(mon).week).padStart(2,'0')+'_26_27.pdf');
+      if(!synth)txt(20,696,'Cellule Administrative et Renseignement - EMAS 34',9);
+      const doc=targetDoc||new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});if(typeof doc.svg!=='function')throw Error('Bibliothèque SVG2PDF indisponible');if(targetDoc)doc.addPage('a4','landscape');await doc.svg(svg,{x:0,y:0,width:297,height:210});if(targetDoc)return doc;if(synth)addEmasPdfBranding(doc,{watermark:false,header:false});doc.save(synth?'CARTE_SYNTHESE_TRIMESTRIELLE_2026.pdf':'CARTE_NRA_S'+String(getISOWeekInfo(mon).week).padStart(2,'0')+'_26_27.pdf');
     }catch(e){if(targetDoc)throw e;alert('Export carte NRA impossible : '+e.message);console.error(e);}finally{button.disabled=false;button.textContent=original;}
   }
   async function synthExportCombined(){
@@ -2322,8 +2322,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       await nraExportMap(true,doc);
       if(doc.getNumberOfPages()!==2)throw Error('Le document doit contenir exactement deux pages.');
       addEmasPdfBranding(doc,{pages:[1]});
-      doc.setPage(2);doc.setFont('helvetica','normal');doc.setFontSize(6.8);doc.setTextColor(128,128,128);
-      doc.text('Page 2/2',doc.internal.pageSize.getWidth()-12,doc.internal.pageSize.getHeight()-5,{align:'right'});
+      addEmasPdfBranding(doc,{pages:[2],watermark:false,header:false});
       doc.save('SYNTHESE_ET_CARTE_PREMIER_TRIMESTRE_2026.pdf');
     }catch(e){alert('Export synthèse et carte impossible : '+e.message);console.error(e);}
     finally{button.disabled=false;button.textContent=original;}
@@ -2402,7 +2401,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
     const iso=String(getISOWeekInfo(nraMonday(nraWeek)).week).padStart(2,"0");
     // Page 1 — contenu éditorial, sans coupure ni marqueur « […] ».
     const getRich=k=>synth?"NRA_HTML_V1:"+nraClean(document.getElementById("synth-"+k).innerHTML):nraGetRich(k);
-    let y=title(synth?"Synthèse académique du premier trimestre":"NRA S°"+iso+" – Année 2026/2027",19,12);
+    let y=title(synth?"SYNTHÈSE ACADÉMIQUE DU PREMIER TRIMESTRE":"NRA S°"+iso+" – Année 2026/2027",19,12);
     y=write(synth?"Année scolaire 2026-2027 — Du 31/08/2026 au 13/12/2026":"Semaine "+iso+" — "+period,margin,y+2,9);
     if(!synth)y=title("Contexte général :",y+6);
     const example="Exemple de mise en page (à remplacer) : La semaine considérée fait apparaître des situations contrastées dans les établissements de l'académie. Les signalements nécessitent une lecture différenciée selon les territoires, les degrés d'enseignement et la nature des atteintes. Les EMAS assurent quotidiennement le renseignement et l'appui sur le terrain, en lien avec les services compétents.";
@@ -2414,7 +2413,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       y+=contextLh+(line.breakAfter?contextLh*.38:0);
     }
     if(y+37>H-18){doc.addPage();y=19;}
-    y=title("Points saillants par départements :",y+10);
+    y=synth?y+6:title("Points saillants par départements :",y+10);
     const deps=["34","30","66","11"],gap=3,cw=(usable-3*gap)/4;
     const content=deps.map(d=>paragraphLines(getRich("EMAS_"+d),cw-6,7.5));
     const positions=[0,0,0,0],lh=7.5*.44;
@@ -4388,7 +4387,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       doc.setFont("helvetica", "normal");
       doc.setFontSize(6.8);
       doc.setTextColor(128, 128, 128);
-      doc.text(footerText, pageWidth - 12, 7, { align: "right" });
+      if(options.header !== false) doc.text(footerText, pageWidth - 12, 7, { align: "right" });
 
       /* Pied de page commun NB / BRQ / statistiques. */
       doc.text(footerText, 12, pageHeight - 5, { align: "left" });
