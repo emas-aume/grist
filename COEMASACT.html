@@ -2687,6 +2687,18 @@ async function exportCurrentFePdf(){
     }
     const level=displayLevel(selected.Niveau),su=currentPdfSuivi();
     set(true,17,text);doc.text("COMPTE RENDU EMAS "+coDeptAntenna(factDept(selected)),mx,y+5);y+=10;
+    const pdfStatus=statusOf(selected);
+    const statusBadge=({
+      "Transféré":["Transféré à la cellule harcèlement",[204,251,241],[15,118,110],[153,246,228]],
+      "Répondeur":["Répondeur",[243,232,255],[126,34,206],[216,180,254]],
+      "Sans retour":["Sans réponse",[241,245,249],[71,85,105],[203,213,225]]
+    })[pdfStatus];
+    if(statusBadge){
+      const [label,bg,fg,border]=statusBadge;
+      set(true,8,fg);const bw=doc.getTextWidth(label)+7;
+      doc.setFillColor(...bg);doc.setDrawColor(...border);doc.roundedRect(W-mx-bw,y-10,bw,6,2,2,"FD");
+      doc.text(label,W-mx-bw/2,y-6,{align:"center"});
+    }
     set(true,12,level==="3"?orange:text);doc.text("FE n°"+pdfTextValue(selected.Numero_FE)+" — Niveau "+pdfTextValue(level)+(isNationalFact(selected)?" national":""),mx,y+4);
     const oid=operationalIdFor(selected);
     if(oid!=null&&String(oid).trim()!==""&&Number(oid)>0){const label=String(oid);set(true,12,level==="3"?orange:level==="2"?text:blue);const bw=doc.getTextWidth(label)+8;doc.setFillColor.apply(doc,level==="3"?orangeBg:level==="2"?[242,244,247]:blueBg);doc.roundedRect(W-mx-bw,y-1,bw,7,2,2,"F");doc.text(label,W-mx-bw/2,y+4,{align:"center"});}y+=7;
@@ -2700,20 +2712,7 @@ async function exportCurrentFePdf(){
     const establishment=[annFactUai(selected),pdfTextValue(selected.Etablissement),location].filter(pdfHasValue).join(" — ");
     // Retour à la ligne obligatoire après les dates, sans forcer la coupure de la commune et du département.
     const metaLines=[...doc.splitTextToSize(dates,cw),...(establishment?doc.splitTextToSize(establishment,cw):[])];
-    const pdfStatus=statusOf(selected);
-    const statusBadge=({
-      "Transféré":["Transféré à la cellule harcèlement",[204,251,241],[15,118,110],[153,246,228]],
-      "Répondeur":["Répondeur",[243,232,255],[126,34,206],[216,180,254]],
-      "Sans retour":["Sans réponse",[241,245,249],[71,85,105],[203,213,225]]
-    })[pdfStatus];
-    ensure(metaLines.length*4+4+(statusBadge?8:0));
-    if(statusBadge){
-      const [label,bg,fg,border]=statusBadge;
-      set(true,8,fg);const bw=doc.getTextWidth(label)+7;
-      doc.setFillColor(...bg);doc.setDrawColor(...border);doc.roundedRect(W-mx-bw,y+1,bw,6,2,2,"FD");
-      doc.text(label,W-mx-bw/2,y+5,{align:"center"});
-      y+=8;
-    }
+    ensure(metaLines.length*4+4);
     set(false,9,muted);doc.text(metaLines,mx,y+3);y+=metaLines.length*4+3;
 
     summaryInlineBlock(selected.Resume_du_fait);
