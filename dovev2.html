@@ -2324,7 +2324,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       if(!doc)return;
       await nraExportMap(true,doc);
       if(doc.getNumberOfPages()!==2)throw Error('Le document doit contenir exactement deux pages.');
-      addEmasPdfBranding(doc,{pages:[1],headerLeft:"Annexe 1 — Synthèse RIS"});
+      addEmasPdfBranding(doc,{pages:[1],headerLeft:"Annexe — Synthèse RIS"});
       addEmasPdfBranding(doc,{pages:[2],watermark:false,header:false});
       doc.save('SYNTHESE_ET_CARTE_PREMIER_TRIMESTRE_2026.pdf');
     }catch(e){alert('Export synthèse et carte impossible : '+e.message);console.error(e);}
@@ -2437,7 +2437,7 @@ function nraSplitStructuredFactPaths(value, schoolYear){
       });
       firstPanel=false;
     }
-    if(synth){if(doc.getNumberOfPages()>1){alert("Le texte dépasse une page. Réduisez la rédaction avant export.");return;}if(returnDoc)return doc;addEmasPdfBranding(doc,{headerLeft:"Annexe 1 — Synthèse RIS"});doc.save("SYNTHESE_TRIMESTRIELLE_ACADEMIQUE_2026.pdf");return;}
+    if(synth){if(doc.getNumberOfPages()>1){alert("Le texte dépasse une page. Réduisez la rédaction avant export.");return;}if(returnDoc)return doc;addEmasPdfBranding(doc,{headerLeft:"Annexe — Synthèse RIS"});doc.save("SYNTHESE_TRIMESTRIELLE_ACADEMIQUE_2026.pdf");return;}
     // Page 2 — trois tableaux compacts, titres directement au-dessus.
     const tables=cumulative.querySelectorAll("table");
     if([0,1,2].some(nraSelected)){doc.addPage();y=16;
